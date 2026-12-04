@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "adapter_id": "novelup_standard",
+  "name": "ノベルアップ＋",
+  "version": "1.0.0",
+  "author": "official",
+  "description": "ノベルアップ＋（novelup.plus）公式標準定義（複数ページ目次・章タイトル・ルビ・挿絵対応）",
+  "domain_pattern": "^https?://novelup\\.plus/story/\\d+(/.*)?$",
+  "adapter_type": "yaml",
+  "content": "metadata:\n  id: \"novelup_standard\"\n  name: \"ノベルアップ＋\"\n  version: \"1.0.0\"\n  domain_pattern: \"^https?://novelup\\\\.plus/story/\\\\d+(/.*)?$\"\n\nheaders:\n  User-Agent: \"Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36\"\n\nindex:\n  title: \"h1.storyTitle, .storyTitle, h1\"\n  author: \".storyAuthor a, .storyAuthor\"\n  synopsis: \".novel_synopsis\"\n\n  episodes:\n    container: \".episodeListItem:not(.chapter)\"\n    title: \"a.episodeTitle, a\"\n    url: \"a.episodeTitle @href, a @href\"\n    updated_at: \".publishDate, .episodeDate\"\n    chapter: \".episodeListItem.chapter\"\n\n  next_page_url: \".pagination a[rel='next'] @href, a[rel='next'] @href\"\n\nepisode:\n  title: \".episode_title, h1\"\n  content: \"#episode_content, .c-episode__body\"\n  remove: \"script, style, iframe, .ads\"\n  images: \"#episode_content img @src, .c-episode__body img @src\"\n  prev_page_url: \".episodeHeaderPager a.prev @href, a[rel='prev'] @href\"\n  next_page_url: \".episodeHeaderPager a.next @href, a[rel='next'] @href\"\n\ncrawl:\n  interval_ms: 1500\n  cache_images: true",
+  "custom_css": "ruby rt { font-size: 0.52em; }",
+  "updated_at": "2026-12-04T08:55:00Z"
+}
