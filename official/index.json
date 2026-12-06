@@ -2,7 +2,7 @@
   "catalog_version": 1,
   "channel": "official",
   "name": "万能小説 公式サイト定義",
-  "updated_at": "2026-12-06T03:11:16.538Z",
+  "updated_at": "2026-12-06T06:42:01.017Z",
   "adapters": [
     {
       "adapter_id": "kakuyomu_standard",
@@ -22,12 +22,12 @@
     {
       "adapter_id": "syosetu_standard",
       "name": "小説家になろう",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "official",
-      "description": "小説家になろう・ノクターンノベルズ等の公式標準定義（複数ページ目次・ルビ・挿絵対応）",
+      "description": "小説家になろう・ノクターンノベルズ等の公式標準定義（公式API高速一括更新・複数ページ目次・ルビ・挿絵対応）",
       "domain_pattern": "^https?://(ncode|novel18)\\.syosetu\\.com/[a-z0-9]+(/.*)?$",
       "adapter_type": "yaml",
-      "updated_at": "2026-11-25T14:20:00Z",
+      "updated_at": "2026-12-06T06:40:00Z",
       "download_url": "/official/syosetu_standard.unr.json",
       "discussion_url": null,
       "likes": 0,
