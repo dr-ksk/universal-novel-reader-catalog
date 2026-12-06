@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>万能小説 サイト定義カタログ＆ビルダー</title>
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
 </head>
 <body>
   <header class="site-header">
@@ -13,7 +13,8 @@
         <h1>万能小説 サイト定義ハブ</h1>
         <p class="subtitle">UniversalNovelReader 向け サイト定義カタログ（公式・野良）＆ Webビルダー</p>
       </div>
-      <div class="header-links">
+      <div class="header-links" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <a href="./manual/" class="btn btn-outline">使い方ガイド</a>
         <button id="btn-header-new" class="btn btn-outline" type="button">＋ 野良定義を投稿する</button>
       </div>
     </div>
@@ -48,6 +49,7 @@
           </p>
         </div>
         <div class="builder-intro-actions">
+          <a href="./manual/builder.html" class="btn btn-outline btn-sm">ビルダー技術ガイド</a>
           <button id="btn-copy-ai-prompt" class="btn btn-outline btn-sm" type="button">AI解析用プロンプトをコピー</button>
           <button id="btn-import-file" class="btn btn-outline btn-sm" type="button">.unr.json ファイル読込</button>
           <input id="file-import-input" type="file" accept=".json,.txt,application/json" hidden />
@@ -162,7 +164,7 @@
               </label>
               <label>
                 <span>除外する要素 (remove)</span>
-                <input id="ep-remove" class="mono" type="text" value="script, style, iframe, .ads">
+                <input id="ep-remove" class="mono" type="text" value="script, style, header, footer, nav">
               </label>
               <label>
                 <span>挿絵画像 (images)</span>

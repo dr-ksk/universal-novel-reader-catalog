@@ -880,7 +880,7 @@ function setupEvents() {
       "以下のWeb小説サイトのHTMLから、Androidアプリ「万能小説 (UniversalNovelReader)」用のCSSセレクタを調べてください。",
       "出力は以下の項目ごとにCSSセレクタだけ簡潔に教えてください：",
       "1. 一覧ページ: title, author, synopsis, episodes.container, episodes.title, episodes.url (例: a @href), episodes.chapter, episodes.updated_at, next_page_url",
-      "2. 本文ページ: title, content, remove (広告等の不要要素), images (例: img @src)",
+      "2. 本文ページ: title, content, remove (ヘッダー・フッター・ナビゲーション等の本文以外の要素), images (例: img @src)",
       "",
       "【ここにHTMLを貼り付けてAIに送信】",
     ].join("\n");

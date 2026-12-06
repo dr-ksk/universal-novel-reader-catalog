@@ -1,0 +1,510 @@
+/* ==================== 説明書ページ専用スタイル ==================== */
+
+.header-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.manual-layout {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  padding-top: 26px;
+  padding-bottom: 56px;
+}
+
+/* サイド目次（PCで追従） */
+.manual-toc {
+  position: sticky;
+  top: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 14px;
+}
+
+.manual-toc-title {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.manual-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.manual-toc a {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.manual-toc a:hover,
+.manual-toc a.active {
+  background: var(--surface-alt);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* 本文エリア */
+.manual-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.chapter-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px 28px;
+  scroll-margin-top: 18px;
+}
+
+.chapter-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 2px solid var(--surface-alt);
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+
+.chapter-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.chapter-card h2 {
+  margin: 0;
+  font-size: 1.32rem;
+  line-height: 1.35;
+}
+
+.chapter-card h3 {
+  margin: 22px 0 8px;
+  font-size: 1.04rem;
+  color: var(--primary);
+  line-height: 1.4;
+}
+
+.chapter-card h3:first-of-type {
+  margin-top: 6px;
+}
+
+.chapter-card p {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+}
+
+.chapter-card ul,
+.chapter-card ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+  font-size: 0.94rem;
+}
+
+.chapter-card li {
+  margin-bottom: 6px;
+}
+
+.chapter-card code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--surface-alt);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+/* テキスト＋スクショの2カラム配置 */
+.split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 24px;
+  align-items: start;
+  margin-top: 10px;
+}
+
+.split-row + .split-row {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--border);
+}
+
+/* スクショ2枚・3枚ギャラリー */
+.shot-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 260px));
+  gap: 18px;
+  justify-content: start;
+  margin: 16px 0 6px;
+}
+
+.shot-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.shot-frame {
+  width: 100%;
+  max-width: 268px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  cursor: zoom-in;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shot-frame:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+}
+
+.shot-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shot-figure figcaption {
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* コールアウト・注意書き */
+.callout {
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin: 14px 0;
+  font-size: 0.91rem;
+  line-height: 1.55;
+  border-left: 4px solid var(--primary);
+  background: var(--surface-alt);
+}
+
+.callout.warn {
+  border-left-color: var(--accent);
+}
+
+.callout strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* 用語・機能テーブル */
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 16px;
+  font-size: 0.9rem;
+}
+
+.info-table th,
+.info-table td {
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.info-table th {
+  background: var(--surface-alt);
+  font-weight: 700;
+  width: 30%;
+  white-space: nowrap;
+}
+
+/* 技術リファレンス用コードブロック・テーブル */
+.code-block-wrap {
+  position: relative;
+  margin: 12px 0 18px;
+}
+
+.code-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: #1a2835;
+  color: #b7ccde;
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid #26384a;
+  border-bottom: none;
+}
+
+.code-copy-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e6f0f8;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 6px;
+  padding: 2px 9px;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.code-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border-radius: 0 0 10px 10px;
+  border: 1px solid #26384a;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+
+.code-pre.standalone {
+  border-radius: 10px;
+}
+
+.chapter-card pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 18px;
+  font-size: 0.87rem;
+}
+
+.spec-table th,
+.spec-table td {
+  border: 1px solid var(--border);
+  padding: 8px 11px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.spec-table th {
+  background: var(--surface-alt);
+  font-weight: 700;
+}
+
+.spec-table .col-key {
+  width: 24%;
+  white-space: nowrap;
+}
+
+.spec-table .col-req {
+  width: 11%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tag-req,
+.tag-opt {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.tag-req {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.tag-opt {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.manual-toc .toc-divider {
+  margin: 10px 0 8px;
+  border-top: 1px solid var(--border);
+}
+
+.manual-toc a.toc-sub-link {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* FAQ アコーディオン */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.faq-item {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  padding: 12px 16px;
+}
+
+.faq-item summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "＋";
+  color: var(--primary);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.faq-item[open] summary::after {
+  content: "－";
+}
+
+.faq-item p {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+
+/* 拡大ライトボックス */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 13, 18, 0.84);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  z-index: 1000;
+  cursor: zoom-out;
+}
+
+.lightbox img {
+  max-width: min(92vw, 440px);
+  max-height: 82vh;
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  background: #ffffff;
+}
+
+.lightbox-caption {
+  color: #f0f5fa;
+  font-size: 0.9rem;
+  text-align: center;
+  max-width: 520px;
+}
+
+.manual-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 18px 0;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+.manual-footer-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.manual-footer a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.manual-footer a:hover {
+  text-decoration: underline;
+}
+
+/* レスポンシブ */
+@media (max-width: 900px) {
+  .manual-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .manual-toc {
+    position: static;
+  }
+
+  .manual-toc ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 4px;
+  }
+
+  .split-row {
+    grid-template-columns: 1fr;
+  }
+
+  .shot-figure {
+    margin-top: 4px;
+  }
+
+  .chapter-card {
+    padding: 20px 18px;
+  }
+
+  .info-table th {
+    white-space: normal;
+  }
+}

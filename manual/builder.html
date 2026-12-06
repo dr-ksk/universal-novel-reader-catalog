@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>サイト定義ビルダー＆技術リファレンス - 万能小説リーダー</title>
+  <link rel="stylesheet" href="../styles.css?v=4">
+  <link rel="stylesheet" href="./manual.css?v=2">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner" style="padding-bottom: 20px;">
+      <div class="header-brand">
+        <h1>サイト定義ビルダー＆技術リファレンス</h1>
+        <p class="subtitle">UniversalNovelReader 用サイト定義（YAML / JavaScript / AppBridge API）作成ガイド</p>
+      </div>
+      <div class="header-links header-actions-group">
+        <a href="./" class="btn btn-outline">← 使い方ガイドへ戻る</a>
+        <a href="../" class="btn btn-outline">サイト定義ビルダーを開く</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container manual-layout">
+    <!-- 左サイド目次 -->
+    <aside class="manual-toc" aria-label="技術リファレンス目次">
+      <p class="manual-toc-title">技術リファレンス</p>
+      <ol>
+        <li><a href="#sec1">1. 方式の選び方（YAML vs JS）</a></li>
+        <li><a href="#sec2">2. Webビルダーの使い方</a></li>
+        <li><a href="#sec3">3. YAML定義 全キー仕様</a></li>
+        <li><a href="#sec4">4. セレクタ記述ルール</a></li>
+        <li><a href="#sec5">5. JS定義・AppBridge API</a></li>
+        <li><a href="#sec6">6. カスタムCSS・変数一覧</a></li>
+        <li><a href="#sec7">7. パッケージ仕様と投稿ルール</a></li>
+      </ol>
+      <div class="toc-divider"></div>
+      <a href="./" class="toc-sub-link">← 一般向け使い方ガイド</a>
+    </aside>
+
+    <!-- 右メイン本文 -->
+    <div class="manual-body">
+
+      <!-- ==================== 1. 方式の選び方 ==================== -->
+      <section id="sec1" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">1</span>
+          <h2>サイト定義の仕組みと方式の選び方</h2>
+        </div>
+        <p>
+          万能小説リーダーでは、小説サイトごとのHTML解析ルールを<strong>サイト定義（アダプター）</strong>として対象ドメイン（正規表現指定が可能）ごとに管理しています。1つのサイト定義は大きく次の2つの領域で構成されます。
+        </p>
+        <ul>
+          <li><strong>① 一覧（目次）取得設定（<code>index</code> / <code>parseIndex</code>）</strong>：小説トップページのURLから、作品タイトル・作者・あらすじ・各話のタイトルやURL・更新日時をHTML上のどこから取得するかを指定します。</li>
+          <li><strong>② 1話（本文）取得設定（<code>episode</code> / <code>parseEpisode</code>）</strong>：一覧で取得した各話URLのページから、話タイトル・本文エリア・挿絵画像の位置や、ヘッダー・フッター・ナビゲーションなどの除外要素を指定します。</li>
+        </ul>
+        <p>
+          定義の書き方には <strong>YAML方式</strong> と <strong>JavaScript方式</strong> の2種類があり、対象サイトの構造に応じて選びます。
+        </p>
+
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>項目</th>
+                <th>YAML 方式（推奨）</th>
+                <th>JavaScript 方式（高度）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>実行エンジン</strong></td>
+                <td>ネイティブ HTTP 通信（OkHttp）＋ Jsoup HTML パーサー</td>
+                <td>ヘッドレス Android WebView（画像ブロック有効）</td>
+              </tr>
+              <tr>
+                <td><strong>速度・消費電力</strong></td>
+                <td>非常に高速・軽量（条件付きGET <code>304 Not Modified</code> にも対応）</td>
+                <td>WebView 起動を伴うためやや重いが、動的描画に対応可能</td>
+              </tr>
+              <tr>
+                <td><strong>向いているサイト</strong></td>
+                <td>サーバー側でHTMLが返ってくる一般的な小説サイト（なろう・カクヨム・ハーメルン・ノベルアップ+ 等）</td>
+                <td>ブラウザ上でJSが目次や本文を組み立てるSPA、複雑なJSON解析・URL変換・API連携が必要なサイト（pixiv小説 等）</td>
+              </tr>
+              <tr>
+                <td><strong>作成難易度</strong></td>
+                <td>CSSセレクタを書くだけで完成</td>
+                <td>JavaScript（DOMParser / fetch / AppBridge）の記述が必要</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>迷ったらまず YAML 方式から試すのがおすすめ</strong>
+          対象ページをブラウザで開き、<code>Ctrl+U</code>（ページのソースを表示）で本文や各話リンクがHTMLに含まれていれば、ほとんどの場合 YAML 方式で対応できます。
+        </div>
+      </section>
+
+      <!-- ==================== 2. Webビルダーの使い方 ==================== -->
+      <section id="sec2" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">2</span>
+          <h2>Webビルダーの使い方（作成〜テスト〜公開）</h2>
+        </div>
+        <p>
+          <a href="../">サイト定義ハブ</a> の<strong>「サイト定義ビルダー」タブ</strong>を使うと、PCブラウザ上で入力・抽出テスト・共有コード生成・野良カタログ投稿まで一気通貫で行えます。
+        </p>
+
+        <h3>手順① 基本情報とマッチ用正規表現を設定</h3>
+        <ol>
+          <li>上部の切替ボタンで <strong>YAML 形式</strong> または <strong>JavaScript 形式</strong> を選択します。</li>
+          <li><strong>サイト名</strong>・<strong>定義ID</strong>（半角英小文字・数字・<code>_</code>・<code>-</code>）・<strong>バージョン</strong>・<strong>説明</strong>を入力します。</li>
+          <li><strong>サンプル作品URL</strong> に実際の小説トップURLを貼り付けて<strong>「正規表現を生成」</strong>を押すと、<code>domain_pattern</code> のひな形が自動生成されます。</li>
+        </ol>
+
+        <h3>手順② セレクタを調べる（AI解析用プロンプトも活用可能）</h3>
+        <ul>
+          <li>ブラウザの開発者ツール（<code>F12</code>）でタイトル・作者・各話リンク・本文エリアのCSSセレクタを調べます。</li>
+          <li>ビルダー上部の<strong>「AI解析用プロンプトをコピー」</strong>を押すと、HTMLを貼るだけで必要な全CSSセレクタをChatGPTやGemini等に抽出してもらうためのプロンプトをコピーできます。</li>
+          <li>既存サイトの定義を参考にしたい場合は、カタログ一覧で任意のカードの<strong>「ビルダーで開く」</strong>を押すとフォームへそのまま読み込めます。</li>
+        </ul>
+
+        <h3>手順③ ブラウザ内抽出テスト（目次／本文）</h3>
+        <ol>
+          <li>対象サイトの目次ページと1話本文ページをそれぞれブラウザで開き、<code>Ctrl+U</code>（ソースを表示）→ 全選択コピーします。</li>
+          <li>ビルダー右カラムの<strong>「目次テスト」「本文テスト」</strong>に貼り付けてテスト実行を押すと、ブラウザ内の <code>DOMParser</code> で作品名・話数・先頭5話・本文文字数・プレビューを即座に確認できます。</li>
+          <li>アプリ実機での通信込みの最終確認は、共有コード（<code>UNR1:...</code>）をアプリへ取り込み、アプリ内の<strong>サイト定義編集 → リアルタイム取得テスト</strong>で行うのが確実です。</li>
+        </ol>
+
+        <h3>手順④ 書き出し・共有・野良カタログへ公開</h3>
+        <ul>
+          <li><strong>共有コード (UNR1) をコピー</strong>：個人利用やSNS・掲示板での共有に便利です。</li>
+          <li><strong>.unr.json をダウンロード</strong>：ファイルとして保管・配布できます。</li>
+          <li><strong>野良カタログへ直接公開</strong>：アカウント不要で即座に公開され、アプリ内の「サイト定義マーケット（野良・掲示板タブ）」へ即時反映されます。<strong>編集用パスコード</strong>を設定しておくと、後日同じ定義IDでバージョンアップ上書き更新ができます。</li>
+        </ul>
+      </section>
+
+      <!-- ==================== 3. YAML定義 全キー仕様 ==================== -->
+      <section id="sec3" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">3</span>
+          <h2>YAML定義 リファレンス（全キー仕様）</h2>
+        </div>
+
+        <h3>3-1. metadata / headers / crawl</h3>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">キー</th>
+                <th class="col-req">必須</th>
+                <th>説明・既定値</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>metadata.id</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td>定義の一意ID（例: <code>hameln_standard</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>metadata.name</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td>アプリ上に表示されるサイト名。</td>
+              </tr>
+              <tr>
+                <td><code>metadata.version</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td>バージョン文字列（例: <code>1.0.0</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>metadata.domain_pattern</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td>対象URLにマッチさせる正規表現（例: <code>^https?://example\.com/novel/\d+(/.*)?$</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>headers.*</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>HTTPリクエストに付与するヘッダー（<code>User-Agent</code>、年齢確認用の固定 <code>Cookie</code> 等）。※公開定義に個人ログインCookieを入れないでください。</td>
+              </tr>
+              <tr>
+                <td><code>crawl.interval_ms</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>複数ページ目次の巡回待機時間（ミリ秒）。既定値 <code>1500</code>。サーバー保護のためアプリ側で最低 <code>1000</code>ms が強制されます。</td>
+              </tr>
+              <tr>
+                <td><code>crawl.cache_images</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>挿絵画像を端末へローカルキャッシュするか（<code>true</code> / <code>false</code>、既定値 <code>true</code>）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3-2. index（目次ページの解析）</h3>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">キー</th>
+                <th class="col-req">必須</th>
+                <th>説明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>index.title</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>作品タイトルのセレクタ（未指定・未一致時は <code>&lt;title&gt;</code> を使用）。<code>selector</code> + <code>regex_replace</code> 形式も可。</td>
+              </tr>
+              <tr>
+                <td><code>index.author</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>作者名のセレクタ。<code>"作者：〇〇"</code> のような接頭辞を消したい場合はオブジェクト形式（下記参照）が使えます。</td>
+              </tr>
+              <tr>
+                <td><code>index.synopsis</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>あらすじテキストのセレクタ。</td>
+              </tr>
+              <tr>
+                <td><code>index.next_page_url</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>目次が複数ページに分かれている場合の「次へ」リンク（例: <code>.pager-next a @href</code>）。最大50ページまで自動巡回します。</td>
+              </tr>
+              <tr>
+                <td><code>index.mode</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>特殊パーサー切替。カクヨム等の Next.js Apollo State 向け組み込みモード <code>"kakuyomu_next_data"</code> に対応（<code>script_selector</code> で対象scriptタグ指定可、既定値 <code>script#__NEXT_DATA__</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>index.episodes.container</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td>1話ごとの繰り返し要素（例: <code>.episode-list li</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>index.episodes.title</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td><code>container</code> 内から話タイトルを取るセレクタ（既定値 <code>a</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>index.episodes.url</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td><code>container</code> 内から各話URLを取るセレクタ（既定値 <code>a @href</code>）。相対URLは自動解決されます。</td>
+              </tr>
+              <tr>
+                <td><code>index.episodes.chapter</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>章タイトルのセレクタ。要素内に無い場合は<strong>直前の兄弟要素を遡って検索し、以降のエピソードへ自動継承</strong>します。</td>
+              </tr>
+              <tr>
+                <td><code>index.episodes.updated_at</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>各話の更新日時セレクタ。日本語日時表記も自動正規化されます。</td>
+              </tr>
+              <tr>
+                <td><code>index.episodes.locked</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>有料・閲覧制限話を検知するCSSセレクタ（要素自体または子孫に一致でロック判定）。URLが空でも <code>#locked-N</code> として目次へ表示できます。</td>
+              </tr>
+              <tr>
+                <td><code>index.episodes.locked_text</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td><code>container</code> 内テキストでロック判定する正規表現（例: <code>"有料|レンタル|購入が必要"</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>index.episodes.locked_reason</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>ロック話に表示する案内文（未指定時は既定メッセージ）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3-3. episode（各話本文ページの解析）</h3>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">キー</th>
+                <th class="col-req">必須</th>
+                <th>説明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>episode.title</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>話タイトルのセレクタ（未一致時は <code>&lt;title&gt;</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>episode.content</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td>本文HTMLを抽出するコンテナのセレクタ。<code>"body"</code> 以外を指定して要素が見つからない場合は誤表示を防ぐためエラー扱いになります。</td>
+              </tr>
+              <tr>
+                <td><code>episode.remove</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>本文抽出前にDOMから削除する本文以外の要素（例: <code>script, style, header, footer, nav</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>episode.images</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>本文内の挿絵URLを抽出するセレクタ（カンマ区切り複数指定可、例: <code>#novel-content img @data-src, #novel-content img @src</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>episode.prev_page_url</code> / <code>next_page_url</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>本文ページ内の前話・次話リンク（属性既定値 <code>abs:href</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>episode.locked_selector</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>本文ページ側で有料・ログイン制限を検知するCSSセレクタ（<code>remove</code> 実行前に判定されます）。</td>
+              </tr>
+              <tr>
+                <td><code>episode.locked_text</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>本文コンテナ欠落時、または本文が300文字未満の短い案内文のときにロック判定する正規表現。</td>
+              </tr>
+              <tr>
+                <td><code>episode.locked_message</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td>読書画面のロック案内画面に表示するメッセージ。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>3-4. update_check（高度な設定：外部メタAPI差分チェック）</h3>
+        <p>
+          公式APIで話数・更新日時をまとめて確認できるサイト向けの任意ブロックです。未指定の場合は通常の目次HTML同期（ETag / Last-Modified 条件付きGET対応）が使われます。
+        </p>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">キー</th>
+                <th>説明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>update_check.mode</code></td>
+                <td>現在対応している組み込みモードは <code>"syosetu_api"</code> です。</td>
+              </tr>
+              <tr>
+                <td><code>update_check.api_url</code></td>
+                <td>一般作品用APIエンドポイント（例: <code>https://api.syosetu.com/novelapi/api/</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>update_check.r18_api_url</code></td>
+                <td>R18作品用APIエンドポイント（任意）。</td>
+              </tr>
+              <tr>
+                <td><code>update_check.batch_size</code></td>
+                <td>1リクエストあたりの最大まとめ件数（1〜500、既定値 <code>50</code>）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>YAML 記述例（フル構成テンプレート）</h3>
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span>example_site.yaml</span>
+            <button type="button" class="code-copy-btn">コピー</button>
+          </div>
+          <pre class="code-pre"><code>metadata:
+  id: "example_novel_site"
+  name: "サンプル小説サイト"
+  version: "1.0.0"
+  domain_pattern: "^https?://example\\.com/novel/\\d+(/.*)?$"
+
+headers:
+  User-Agent: "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36"
+
+index:
+  title: "h1.novel-title"
+  author:
+    selector: ".novel-author"
+    regex_replace: ["^作者[：:]\\s*", ""]
+  synopsis: ".novel-synopsis"
+  episodes:
+    container: ".episode-list li"
+    title: "a.ep-link, .ep-title"
+    url: "a.ep-link @href"
+    chapter: ".chapter-heading"
+    updated_at: ".ep-date"
+    locked: ".icon-lock, .paid-badge"
+    locked_text: "有料|チケットが必要"
+    locked_reason: "有料エピソードのためブラウザでお読みください"
+  next_page_url: ".pagination a.next @href"
+
+episode:
+  title: "h1.episode-title"
+  content: "#novel-body"
+  remove: "script, style, header, footer, nav"
+  images: "#novel-body img @data-src, #novel-body img @src"
+  locked_selector: ".paywall-box, .login-required"
+  locked_text: "続きを読むには購入|ログインしてください"
+  locked_message: "有料または会員限定話のためアプリでは取得できません"
+
+crawl:
+  interval_ms: 1500
+  cache_images: true</code></pre>
+        </div>
+      </section>
+
+      <!-- ==================== 4. セレクタ記述ルール ==================== -->
+      <section id="sec4" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">4</span>
+          <h2>セレクタ記述ルール（属性・フォールバック・正規表現置換）</h2>
+        </div>
+
+        <h3>属性値の抽出（<code>@属性名</code>）</h3>
+        <p>
+          URLや画像パスなど、要素のテキストではなくHTML属性を取りたい場合は、セレクタの後ろに半角スペースと <code>@属性名</code> を書きます。
+        </p>
+        <ul>
+          <li><code>a @href</code>：<code>&lt;a&gt;</code> タグの <code>href</code> 属性を取得（相対URLは自動で絶対URLに変換）</li>
+          <li><code>a @abs:href</code>：Jsoupの絶対URL解決を明示指定</li>
+          <li><code>img @data-src</code>：遅延読み込み画像の <code>data-src</code> 属性を取得</li>
+        </ul>
+
+        <h3>カンマ区切りの複数候補（フォールバック）</h3>
+        <p>
+          URLや画像の抽出ルール（<code>url</code>、<code>next_page_url</code>、<code>images</code>）はカンマ区切りで複数書くと、先頭から順に評価して最初に見つかった値が採用されます（<code>images</code> は全候補を重複排除して収集）。
+        </p>
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span>フォールバック指定例</span>
+            <button type="button" class="code-copy-btn">コピー</button>
+          </div>
+          <pre class="code-pre"><code>images: "#novel-body img @data-original, #novel-body img @data-src, #novel-body img @src"
+next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
+        </div>
+
+        <h3>テキストの正規表現置換（<code>regex_replace</code>）</h3>
+        <p>
+          <code>index.title</code> / <code>index.author</code> / <code>index.synopsis</code> / <code>episode.title</code> などのテキスト項目では、オブジェクト形式で <code>selector</code> と <code>regex_replace: [正規表現, 置換後文字列]</code> を指定できます。
+        </p>
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span>regex_replace 例</span>
+            <button type="button" class="code-copy-btn">コピー</button>
+          </div>
+          <pre class="code-pre"><code>author:
+  selector: ".writer-box"
+  regex_replace: ["^(著者|作者)[：:\\s]*", ""]</code></pre>
+        </div>
+      </section>
+
+      <!-- ==================== 5. JS定義・AppBridge API ==================== -->
+      <section id="sec5" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">5</span>
+          <h2>JavaScript定義 ＆ <code>window.AppBridge</code> API リファレンス</h2>
+        </div>
+        <p>
+          JavaScript方式のアダプターは、対象URLを読み込んだ<strong>ヘッドレス Android WebView</strong> 上で実行されます（<code>javaScriptEnabled = true</code>、<code>domStorageEnabled = true</code>、ネットワーク画像は高速化のため自動ブロック）。
+        </p>
+
+        <h3>5-1. <code>SiteAdapter</code> オブジェクトのエントリポイント</h3>
+        <p>
+          スクリプト内でグローバル変数 <code>const SiteAdapter = { ... };</code> を定義します。ページ読み込み完了時にアプリが自動で次のメソッドを呼び出します。
+        </p>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">メソッド</th>
+                <th>呼び出しタイミングと引数</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>parseIndex(html, currentUrl)</code></td>
+                <td>目次同期時に実行（<code>async</code> 可）。<code>html</code> はページ全体の <code>outerHTML</code>、<code>currentUrl</code> は対象小説のトップURL。処理完了時に <code>window.AppBridge.saveNovelIndex(...)</code> を呼び出します。</td>
+              </tr>
+              <tr>
+                <td><code>parseEpisode(html, currentUrl)</code></td>
+                <td>各話の本文取得時に実行（<code>async</code> 可）。<code>html</code> は各話ページの <code>outerHTML</code>、<code>currentUrl</code> は話URL。処理完了時に <code>window.AppBridge.saveEpisodeContent(...)</code> または <code>window.AppBridge.reportEpisodeLocked(...)</code> を呼び出します。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <strong>必ず保存・通知メソッドを呼んで終了してください</strong>
+          アプリは <code>saveNovelIndex</code> / <code>saveEpisodeContent</code> / <code>reportEpisodeLocked</code> の呼び出しを完了合図として待機します。例外で何も呼ばずに終わらないよう、<code>try / catch</code> やフォールバックを適切に記述してください。
+        </div>
+
+        <h3>5-2. <code>window.AppBridge</code> で使える全メソッド一覧</h3>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">メソッド</th>
+                <th>戻り値</th>
+                <th>機能・用途</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>AppBridge.saveNovelIndex(jsonString)</code></td>
+                <td><code>void</code></td>
+                <td>小説マスター情報と全エピソード一覧をDBへ保存し、目次同期を完了します。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.saveEpisodeContent(jsonString)</code></td>
+                <td><code>void</code></td>
+                <td>1話分の本文HTMLを端末キャッシュへ保存し、本文取得を完了します。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.reportEpisodeLocked(episodeUrl, reason?)</code></td>
+                <td><code>void</code></td>
+                <td>有料・ログイン必須などの閲覧制限をアプリへ通知します（該当話の既存キャッシュを削除し、ロック話として記録）。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.httpGet(urlString, headersJson?)</code></td>
+                <td><code>string</code></td>
+                <td>ネイティブ OkHttp による<strong>CORS制限なし</strong>の同期HTTP GET。別ページ目次の追加取得や、サイト内部のJSON API呼び出しに使えます。<code>headersJson</code> は <code>JSON.stringify({"Referer": "..."})</code> 等で渡します（失敗時は空文字 <code>""</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.sleep(ms)</code></td>
+                <td><code>void</code></td>
+                <td>指定ミリ秒だけ待機します。複数ページ取得時の負荷軽減に使用してください（例: <code>AppBridge.sleep(1000)</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.isCached(episodeUrl)</code></td>
+                <td><code>boolean</code></td>
+                <td>指定した話URLがすでに端末にキャッシュ済みかを返します。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.log(message)</code></td>
+                <td><code>void</code></td>
+                <td>Android Logcat（タグ <code>AppBridgeScript</code>）へデバッグログを出力します。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5-3. <code>saveNovelIndex</code> に渡す JSON スキーマ</h3>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">フィールド</th>
+                <th class="col-req">必須</th>
+                <th>型・説明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>topUrl</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td><code>string</code> — 小説トップURL（引数 <code>currentUrl</code> をそのまま渡すのが安全）。</td>
+              </tr>
+              <tr>
+                <td><code>title</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td><code>string</code> — 作品タイトル。</td>
+              </tr>
+              <tr>
+                <td><code>author</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td><code>string</code> — 作者名。</td>
+              </tr>
+              <tr>
+                <td><code>synopsis</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td><code>string</code> — あらすじ。</td>
+              </tr>
+              <tr>
+                <td><code>episodes</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td><code>Array&lt;object&gt;</code> — 各話オブジェクトの配列。各要素のキーは以下：
+                  <ul>
+                    <li><code>index</code>（任意 / <code>number</code>）：1始まりの話番号（省略時は配列順）</li>
+                    <li><code>title</code>（必須 / <code>string</code>）：話タイトル</li>
+                    <li><code>url</code>（必須 / <code>string</code>）：話URL</li>
+                    <li><code>chapter</code>（任意 / <code>string</code>）：章タイトル</li>
+                    <li><code>updatedAt</code>（任意 / <code>string</code>）：更新日時</li>
+                    <li><code>isLocked</code>（任意 / <code>boolean</code>）：有料・閲覧制限なら <code>true</code></li>
+                    <li><code>lockReason</code>（任意 / <code>string</code>）：制限理由メッセージ</li>
+                    <li><code>contentHtml</code>（任意 / <code>string</code>）：短編など目次ページ自体に本文が含まれる場合、ここにHTMLを入れると即キャッシュ保存されます</li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5-4. <code>saveEpisodeContent</code> に渡す JSON スキーマ</h3>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">フィールド</th>
+                <th class="col-req">必須</th>
+                <th>型・説明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>episodeUrl</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td><code>string</code> — 各話URL（引数 <code>currentUrl</code>）。</td>
+              </tr>
+              <tr>
+                <td><code>episodeTitle</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td><code>string</code> — 話タイトル（<code>isLocked: true</code> のときは省略可）。</td>
+              </tr>
+              <tr>
+                <td><code>contentHtml</code></td>
+                <td class="col-req"><span class="tag-req">必須</span></td>
+                <td><code>string</code> — 本文HTML（<code>&lt;p&gt;</code>、<code>&lt;br&gt;</code>、<code>&lt;ruby&gt;</code>、<code>&lt;img&gt;</code> 等）。</td>
+              </tr>
+              <tr>
+                <td><code>prevUrl</code> / <code>nextUrl</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td><code>string</code> — 前話・次話URL。</td>
+              </tr>
+              <tr>
+                <td><code>isLocked</code> / <code>lockReason</code></td>
+                <td class="col-req"><span class="tag-opt">任意</span></td>
+                <td><code>boolean</code> / <code>string</code> — <code>isLocked: true</code> を渡すと <code>reportEpisodeLocked</code> と同様にロック話として処理されます。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>JavaScript 実装テンプレート（複数ページ取得・ロック検知付き）</h3>
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span>example_adapter.js</span>
+            <button type="button" class="code-copy-btn">コピー</button>
+          </div>
+          <pre class="code-pre"><code>const SiteAdapter = {
+  metadata: {
+    id: "custom_js_site",
+    name: "カスタムJSサイト",
+    version: "1.0.0",
+    domain_pattern: "^https?://example\\.com/novel/\\d+(/.*)?$"
+  },
+
+  parseIndex: async function(html, currentUrl) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+    const title = doc.querySelector("h1")?.textContent.trim() || doc.title || "無題";
+    const author = doc.querySelector(".author")?.textContent.trim() || "";
+    const synopsis = doc.querySelector(".synopsis")?.textContent.trim() || "";
+
+    const episodes = [];
+    const collect = (targetDoc, baseUrl) => {
+      targetDoc.querySelectorAll(".episode-list li").forEach((li) => {
+        const a = li.querySelector("a");
+        const isLocked = !!li.querySelector(".paid-icon");
+        const href = a ? new URL(a.getAttribute("href"), baseUrl).href : `${baseUrl}#locked-${episodes.length + 1}`;
+        episodes.push({
+          index: episodes.length + 1,
+          title: (a ? a.textContent : li.textContent).trim(),
+          url: href,
+          updatedAt: li.querySelector(".date")?.textContent.trim() || "",
+          isLocked: isLocked,
+          lockReason: isLocked ? "有料エピソードのためブラウザでお読みください" : ""
+        });
+      });
+    };
+
+    collect(doc, currentUrl);
+
+    // 2ページ目以降がある場合は AppBridge.httpGet + sleep で安全に巡回
+    let nextHref = doc.querySelector(".pager-next a")?.getAttribute("href");
+    let page = 1;
+    while (nextHref && page < 20) {
+      const nextUrl = new URL(nextHref, currentUrl).href;
+      window.AppBridge.sleep(1000);
+      const nextHtml = window.AppBridge.httpGet(nextUrl);
+      if (!nextHtml) break;
+      const nextDoc = parser.parseFromString(nextHtml, "text/html");
+      collect(nextDoc, nextUrl);
+      nextHref = nextDoc.querySelector(".pager-next a")?.getAttribute("href");
+      page++;
+    }
+
+    window.AppBridge.saveNovelIndex(JSON.stringify({
+      topUrl: currentUrl,
+      title,
+      author,
+      synopsis,
+      episodes
+    }));
+  },
+
+  parseEpisode: async function(html, currentUrl) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+
+    if (doc.querySelector(".paywall-box")) {
+      window.AppBridge.reportEpisodeLocked(currentUrl, "有料話のためアプリでは取得できません");
+      return;
+    }
+
+    const title = doc.querySelector("h1.episode-title")?.textContent.trim() || doc.title || "";
+    const contentEl = doc.querySelector("#novel-content");
+    if (!contentEl) {
+      window.AppBridge.reportEpisodeLocked(currentUrl, "本文を取得できませんでした（非公開またはログイン限定）");
+      return;
+    }
+
+    contentEl.querySelectorAll("script, style, header, footer, nav").forEach((el) => el.remove());
+
+    window.AppBridge.saveEpisodeContent(JSON.stringify({
+      episodeUrl: currentUrl,
+      episodeTitle: title,
+      contentHtml: contentEl.innerHTML
+    }));
+  }
+};</code></pre>
+        </div>
+      </section>
+
+      <!-- ==================== 6. カスタムCSS・変数一覧 ==================== -->
+      <section id="sec6" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">6</span>
+          <h2>カスタムCSSと利用可能なCSS変数</h2>
+        </div>
+        <p>
+          各サイト定義には任意の <code>custom_css</code> を同梱できます。読書画面の WebView では以下のCSS変数が動的に注入されるため、カラーテーマ（白・セピア・ダーク・漆黒）や文字サイズ変更に連動するスタイルを書けます。
+        </p>
+
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">CSS変数</th>
+                <th>内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>--reader-font-family</code></td>
+                <td>選択中のフォントファミリー（ゴシック体 / 明朝体）</td>
+              </tr>
+              <tr>
+                <td><code>--reader-font-size</code></td>
+                <td>文字サイズ（例: <code>18px</code>）</td>
+              </tr>
+              <tr>
+                <td><code>--reader-line-height</code></td>
+                <td>行間（例: <code>1.9</code>）</td>
+              </tr>
+              <tr>
+                <td><code>--reader-side-margin</code></td>
+                <td>左右余白（例: <code>16px</code>）</td>
+              </tr>
+              <tr>
+                <td><code>--reader-bg-color</code></td>
+                <td>現在のテーマ背景色（<code>#ffffff</code> / <code>#f7f6f2</code> / <code>#232323</code> / <code>#000000</code>）</td>
+              </tr>
+              <tr>
+                <td><code>--reader-text-color</code></td>
+                <td>現在のテーマ文字色</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span>サイト固有カスタムCSSの例</span>
+            <button type="button" class="code-copy-btn">コピー</button>
+          </div>
+          <pre class="code-pre"><code>/* 挿絵を画面幅に収めて中央揃え */
+#novel-content img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1.2em auto;
+}
+
+/* サイト固有の注釈ボックスをテーマ色になじませる */
+.author-note {
+  margin: 1.5em 0;
+  padding: 0.9em 1em;
+  border-left: 3px solid currentColor;
+  opacity: 0.85;
+  font-size: 0.92em;
+}</code></pre>
+        </div>
+      </section>
+
+      <!-- ==================== 7. パッケージ仕様・投稿ルール ==================== -->
+      <section id="sec7" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">7</span>
+          <h2>パッケージ形式（<code>.unr.json</code> / <code>UNR1:</code>）と投稿ルール</h2>
+        </div>
+
+        <h3><code>.unr.json</code> パッケージスキーマ</h3>
+        <div class="code-block-wrap">
+          <div class="code-block-head">
+            <span>adapter.unr.json</span>
+            <button type="button" class="code-copy-btn">コピー</button>
+          </div>
+          <pre class="code-pre"><code>{
+  "schema_version": 1,
+  "adapter_id": "example_novel_site",
+  "name": "サンプル小説サイト",
+  "version": "1.0.0",
+  "author": "anonymous",
+  "description": "目次・本文・ルビ対応",
+  "domain_pattern": "^https?://example\\.com/novel/\\d+(/.*)?$",
+  "adapter_type": "yaml",
+  "content": "metadata:\n  id: \"example_novel_site\"\n...",
+  "custom_css": null,
+  "updated_at": "2026-12-06T00:00:00.000Z"
+}</code></pre>
+        </div>
+
+        <h3>共有コード（<code>UNR1:...</code>）の仕様</h3>
+        <p>
+          上記の JSON 文字列を UTF-8 バイト列として <strong>gzip 圧縮</strong>し、<strong>URL-safe Base64（パディング無し）</strong>に変換して先頭に <code>UNR1:</code> を付けた文字列です。アプリ・Webビルダーのどちらからでも相互に読み込めます。
+        </p>
+
+        <h3>野良カタログ投稿時のバリデーションルール</h3>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">項目</th>
+                <th>ルール・上限</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>adapter_id</code></td>
+                <td>半角英小文字・数字・<code>_</code>・<code>-</code> の <strong>2〜64文字</strong>（先頭は英小文字または数字）。公式予約ID（<code>syosetu_standard</code>、<code>kakuyomu_standard</code>）は使用不可。</td>
+              </tr>
+              <tr>
+                <td><code>name</code> / <code>version</code></td>
+                <td>サイト名は 1〜80文字、バージョンは 1〜32文字。</td>
+              </tr>
+              <tr>
+                <td><code>author</code> / <code>description</code></td>
+                <td>作成者名は 64文字以内（空欄時は <code>anonymous</code>）、説明は 500文字以内。</td>
+              </tr>
+              <tr>
+                <td><code>domain_pattern</code></td>
+                <td>1〜300文字の有効な正規表現。<code>.*</code> や <code>^https?://.*$</code> のように広すぎるパターンは拒否されます。</td>
+              </tr>
+              <tr>
+                <td><code>content</code> / <code>custom_css</code></td>
+                <td>定義本体は <strong>64KB 以内</strong>、カスタムCSSは <strong>16KB 以内</strong>。JS形式の場合は <code>SiteAdapter</code> および <code>parseIndex</code> または <code>parseEpisode</code> の記述が必須です。</td>
+              </tr>
+              <tr>
+                <td>編集用パスコード</td>
+                <td>投稿時に任意のパスコードを設定しておくと、同じ <code>adapter_id</code> で後日バージョンアップ更新を行えます（パスコードはサーバー側でハッシュ化して照合されます）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="manual-footer">
+    <div class="container manual-footer-inner">
+      <a href="./">← 使い方ガイド（一般向け説明書）へ</a>
+      <a href="../">サイト定義ビルダーを開く →</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // コードコピーボタン
+      document.querySelectorAll('.code-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const pre = btn.closest('.code-block-wrap')?.querySelector('pre');
+          if (!pre) return;
+          try {
+            await navigator.clipboard.writeText(pre.textContent);
+            const prev = btn.textContent;
+            btn.textContent = 'コピー済み';
+            setTimeout(() => { btn.textContent = prev; }, 1600);
+          } catch {
+            btn.textContent = '失敗';
+          }
+        });
+      });
+
+      // スクロール連動の目次ハイライト
+      const links = Array.from(document.querySelectorAll('.manual-toc ol a'));
+      const sections = links
+        .map((a) => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+      if ('IntersectionObserver' in window && sections.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = '#' + entry.target.id;
+                links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === id));
+              }
+            });
+          },
+          { rootMargin: '-15% 0px -70% 0px', threshold: 0 }
+        );
+        sections.forEach((sec) => io.observe(sec));
+      }
+    })();
+  </script>
+</body>
+</html>

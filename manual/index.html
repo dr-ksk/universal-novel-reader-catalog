@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>万能小説リーダー 使い方ガイド（説明書）</title>
+  <link rel="stylesheet" href="../styles.css?v=4">
+  <link rel="stylesheet" href="./manual.css?v=2">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner" style="padding-bottom: 20px;">
+      <div class="header-brand">
+        <h1>万能小説リーダー 使い方ガイド</h1>
+        <p class="subtitle">UniversalNovelReader 操作説明書（スクリーンショット付き）</p>
+      </div>
+      <div class="header-links header-actions-group">
+        <a href="./builder.html" class="btn btn-outline">ビルダー技術ガイド</a>
+        <a href="../" class="btn btn-outline">← サイト定義ハブへ戻る</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container manual-layout">
+    <!-- 左サイド目次 -->
+    <aside class="manual-toc" aria-label="説明書目次">
+      <p class="manual-toc-title">目次</p>
+      <ol>
+        <li><a href="#ch0">0. はじめに</a></li>
+        <li><a href="#ch1">1. 小説の追加方法</a></li>
+        <li><a href="#ch2">2. 小説サイトの追加</a></li>
+        <li><a href="#ch3">3. 本棚の説明</a></li>
+        <li><a href="#ch4">4. 目次</a></li>
+        <li><a href="#ch5">5. 読書画面</a></li>
+        <li><a href="#ch6">6. 設定画面</a></li>
+        <li><a href="#ch7">7. サイト定義管理</a></li>
+        <li><a href="#ch8">8. よくある質問（FAQ）</a></li>
+      </ol>
+      <div class="toc-divider"></div>
+      <a href="./builder.html" class="toc-sub-link">ビルダー＆技術リファレンス →</a>
+    </aside>
+
+    <!-- 右メイン本文 -->
+    <div class="manual-body">
+
+      <!-- ==================== 0. はじめに ==================== -->
+      <section id="ch0" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">0</span>
+          <h2>はじめに</h2>
+        </div>
+        <p>
+          <strong>万能小説リーダー（UniversalNovelReader）</strong>は、複数のWeb小説サイトのURLを1つの本棚にまとめて管理し、お好みのフォント・配色・余白で快適に読めるAndroid向けリーダーアプリです。
+        </p>
+        <ul>
+          <li>
+            <strong>複数サイトを1つの本棚で一元管理</strong>：標準で「小説家になろう」「カクヨム」に対応しているほか、<strong>サイト定義</strong>を追加することで他の小説サイトも読めるようになります。
+          </li>
+          <li><strong>オンデマンドキャッシュ方式</strong>：一度開いた話は自動でキャッシュされるので、次回からオフラインでも快適に読めます。※小説サイトへの負荷を避けるため一括ダウンロードはできません。
+          </li>
+          <li><strong>カスタマイズ自在な表示</strong>：白・セピア・ダーク・漆黒の4テーマ、明朝／ゴシック切替、文字サイズ・行間・余白、さらに全画面への配色統一にも対応しています。</li>
+        </ul>
+
+        <h3>この説明書で使う画面名と用語</h3>
+        <table class="info-table">
+          <tbody>
+            <tr>
+              <th>本棚</th>
+              <td>アプリ起動時に最初に開く小説一覧画面。上部は<strong>タイトル</strong>・<strong>ツールバー</strong>・<strong>タブバー</strong>の3段構成です。</td>
+            </tr>
+            <tr>
+              <th>目次</th>
+              <td>本棚から小説をタップすると開く画面。あらすじ、「続きを読む」ボタン、各話一覧が並びます。</td>
+            </tr>
+            <tr>
+              <th>読書画面（本文）</th>
+              <td>各話をタップすると開く本文閲覧画面。上下バーの表示切替や左右スワイプでの話移動ができます。</td>
+            </tr>
+            <tr>
+              <th>サイト定義</th>
+              <td>各小説サイトの目次や本文を解析するためのルール（YAML または JavaScript 形式）。</td>
+            </tr>
+            <tr>
+              <th>未対応・保留</th>
+              <td>対応するサイト定義がまだ入っていないURLを登録した状態。あとから定義を追加すると目次を取得できます。</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout">
+          <strong>スクリーンショットについて</strong>
+          掲載しているスクリーンショットは実際のアプリ画面をベースに、作品タイトル・作者名・話タイトル・本文部分をマスク加工しています。画像はクリック（タップ）すると拡大表示できます。
+        </div>
+      </section>
+
+      <!-- ==================== 1. 小説の追加方法 ==================== -->
+      <section id="ch1" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">1</span>
+          <h2>小説の追加方法</h2>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>① URLを直接入力して追加</h3>
+            <p>
+              本棚の上部ツールバー左端にある <strong>「＋」アイコン</strong>
+              をタップすると、「小説URLの登録」ダイアログが開きます。小説の目次トップページのURLを貼り付けて「登録」を押すと、目次を同期して本棚へ追加されます。
+            </p>
+
+            <h3>② スマホブラウザの「共有」から追加</h3>
+            <p>
+              Chrome などのスマホブラウザで小説ページを開き、ブラウザのメニューから <strong>「共有」→「万能小説リーダー」</strong>
+              を選ぶだけで直接本棚へ追加できます。コピー＆ペーストの手間がなく最も手軽です。
+            </p>
+
+            <h3>③ URL一覧テキスト・CSVファイルから一括追加</h3>
+            <p>
+              PCや他アプリで管理していたURL一覧をまとめて移したい場合は、<strong>設定画面 →「URLリスト連携」</strong> から <code>.txt</code> / <code>.csv</code>
+              ファイルの読み込み、またはテキストの直接貼り付けができます。すでに登録済みのURLはスキップし、未登録のURLだけを取り込んで自動同期します。
+            </p>
+
+            <h3>④（番外）フルバックアップ（ZIP）から復元</h3>
+            <p>
+              機種変更などで別端末から丸ごと移行する場合は、<strong>設定画面 →「フルバックアップから復元 (.zip)」</strong>
+              を使うと、本棚の小説一覧だけでなく既読状態・サイト定義・表示設定（および任意で本文キャッシュ）まで一括復元できます。
+            </p>
+          </div>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="本棚の「＋」から開く小説URLの登録ダイアログ">
+              <img src="./images/02_add_dialog.png" alt="小説URLの登録ダイアログ" loading="lazy">
+            </div>
+            <figcaption>「＋」ボタンからURLを直接入力して追加</figcaption>
+          </figure>
+        </div>
+
+        <div class="callout">
+          <strong>未対応サイトのURLを登録したとき（「保留」登録）</strong>
+          対応するサイト定義がまだ入っていないURLでもエラーで消えず、<strong>「保留」</strong>として本棚に仮登録されます。あとから対応するサイト定義を追加して目次を開き、「今すぐ目次を取得」を押せばそのまま通常の小説として読み始められます。
+        </div>
+      </section>
+
+      <!-- ==================== 2. 小説サイトの追加 ==================== -->
+      <section id="ch2" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">2</span>
+          <h2>小説サイトの追加（サイト定義の増やし方）</h2>
+        </div>
+
+        <h3>そもそも「サイト定義」とは？</h3>
+        <p>
+          Web小説サイトはサイトごとにページの作り（HTMLの構造）が異なります。<strong>サイト定義</strong>とは、「どのサイト（URL・ドメイン）のページを、HTMLのどこから読み取るか」をアプリに教えるための設定ファイルです。
+        </p>
+        <p>
+          サイト定義は<strong>対象ドメイン（正規表現でのURL指定も可能）ごとに設定</strong>でき、本棚にURLを登録するとアプリが一致する定義を自動で選んで動作します。中身は大きく次の<strong>2つの領域</strong>に分かれています。
+        </p>
+        <table class="info-table">
+          <tbody>
+            <tr>
+              <th>① 一覧（目次）取得設定</th>
+              <td>登録された小説トップページのURLから、<strong>作品タイトル・作者名・あらすじ・各話のタイトル・各話のURL・更新日時</strong>などをHTMLのどこから取得するかを指定します。</td>
+            </tr>
+            <tr>
+              <th>② 1話（本文）取得設定</th>
+              <td>
+                一覧で取得した各話のURLを開いたとき、<strong>話タイトル・本文エリア・挿絵画像</strong>をHTMLのどこから取得するか、またヘッダー・フッター・メニューなどの<strong>本文以外の除外要素</strong>を指定します。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          普段使うぶんには自分で書く必要はなく、下のマーケットから追加するだけで対応サイトを増やせます。まだ誰も作っていないサイトでも、この2つのルールを用意すれば自分で対応させることができます。
+        </p>
+
+        <h3>標準で対応しているサイト</h3>
+        <p>
+          アプリをインストールした初期状態では、以下の2サイト用の<strong>公式定義</strong>が最初から組み込まれています。
+        </p>
+        <ul>
+          <li><strong>小説家になろう</strong>（ノクターンノベルズ等の姉妹サイト含む）</li>
+          <li><strong>カクヨム</strong>（章タイトル・ルビ対応）</li>
+        </ul>
+
+        <h3>サイト定義マーケットから追加する</h3>
+        <p>
+          他の小説サイトを読みたい場合は、<strong>本棚の歯車アイコン（設定）→「サイト定義管理」→「サイト定義マーケット」</strong> を開きます。
+        </p>
+        <ul>
+          <li><strong>公式タブ</strong>：公式がメンテナンスしている標準定義の一覧。アップデートがある場合はワンタップで更新できます。</li>
+          <li><strong>野良・掲示板タブ</strong>：コミュニティから投稿されたサイト定義（pixiv小説、ノベルアップ+、ハーメルン、アルファポリス等）を検索してワンタップで追加できます。「👍
+            いいね順」「新着順」で並べ替えられ、実際に動いた定義には「👍 いいね」を付けて目安にできます。</li>
+        </ul>
+
+        <div class="shot-gallery">
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="サイト定義マーケット（公式タブ）">
+              <img src="./images/11_adapter_market_official.png" alt="サイト定義マーケット（公式タブ）" loading="lazy">
+            </div>
+            <figcaption>マーケット「公式」タブ</figcaption>
+          </figure>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="サイト定義マーケット（野良・掲示板タブ）">
+              <img src="./images/11b_adapter_market_community.png" alt="サイト定義マーケット（野良・掲示板タブ）" loading="lazy">
+            </div>
+            <figcaption>マーケット「野良・掲示板」タブ（いいね順・追加）</figcaption>
+          </figure>
+        </div>
+
+        <h3>共有コード・ファイル・URLから取り込む</h3>
+        <p>
+          マーケットに載っていない定義でも、<strong>サイト定義管理 →「コード/ファイル取込」</strong> から、共有コード（<code>UNR1:...</code>）、<code>.unr.json</code>
+          ファイル、または JSON ファイルの URL を読み込んで導入できます。
+        </p>
+
+        <h3>自分で新しいサイト定義を作成する</h3>
+        <p>
+          対応したいサイトがどこにもない場合は、アプリ内の<strong>サイト定義編集画面</strong>や、このサイトの<strong><a href="../">Webビルダー</a></strong>を使って YAML
+          または JavaScript で自作できます。概要は <a href="#ch7">第7章「サイト定義管理」</a>、詳しい記述仕様や使えるAPIは <a
+            href="./builder.html"><strong>サイト定義ビルダー＆技術リファレンス</strong></a> をご覧ください。
+        </p>
+      </section>
+
+      <!-- ==================== 3. 本棚の説明 ==================== -->
+      <section id="ch3" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">3</span>
+          <h2>本棚の説明</h2>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>画面上部の3段構成</h3>
+            <ol>
+              <li><strong>タイトル</strong>：最上段の「万能小説 本棚」。</li>
+              <li>
+                <strong>ツールバー</strong>：左から順に次のボタンが並びます。
+                <ul>
+                  <li><strong>＋（小説追加）</strong>：URL入力ダイアログを開きます。</li>
+                  <li><strong>更新（回転矢印）</strong>：本棚の全作品の最新話を一括チェックします。</li>
+                  <li><strong>設定（歯車）</strong>：設定画面を開きます。</li>
+                  <li><strong>並び順ボタン</strong>：現在の並び替え条件を表示し、タップで変更シートを開きます。</li>
+                  <li><strong>矢印（↑ / ↓）</strong>：昇順・降順をワンタップで反転します。</li>
+                </ul>
+              </li>
+              <li><strong>タブバー</strong>：「すべて」「作者別」「サイト別」の3つの表示モードを切り替えます。</li>
+            </ol>
+
+            <h3>一覧の各行の見方</h3>
+            <p>
+              各作品は見やすい2行構成で横線区切りになっています。1行目に作品タイトルとサイト名（未対応の場合は「保留」）、2行目に作者名・総話数・更新日時・未読件数が表示されます。
+            </p>
+          </div>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="本棚画面（すべてタブ）">
+              <img src="./images/01_bookshelf.png" alt="本棚画面（すべてタブ）" loading="lazy">
+            </div>
+            <figcaption>本棚（すべてタブ）：3段ヘッダーとコンパクトな一覧</figcaption>
+          </figure>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>3つのタブとタブ別の並び順記憶</h3>
+            <ul>
+              <li><strong>すべて</strong>：登録している全作品をフラットに表示します。</li>
+              <li><strong>作者別</strong>：作者ごとにグループ化して表示します。グループ見出しのタップで個別開閉でき、右上の「すべて閉じる／すべて開く」で一括操作も可能です。</li>
+              <li><strong>サイト別</strong>：小説サイト（なろう・カクヨム等）ごとにグループ化して表示します。</li>
+            </ul>
+            <p>
+              並び順は<strong>「更新日順」「読書履歴順」「名前順（辞書順）」「追加順」</strong>の4種類から選べ、<strong>タブごとに独立して記憶</strong>されます（例：「すべて」は更新日順、「作者別」は名前順のまま維持）。
+            </p>
+          </div>
+          <div class="shot-gallery" style="grid-template-columns: 1fr; margin: 0;">
+            <figure class="shot-figure">
+              <div class="shot-frame" data-zoom="本棚の並び順設定シート">
+                <img src="./images/03_sort_sheet.png" alt="並び順の設定シート" loading="lazy">
+              </div>
+              <figcaption>並び順の設定（タブごとに別々で記憶）</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="shot-gallery">
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="本棚（作者別タブ）">
+              <img src="./images/03b_bookshelf_author_tab.png" alt="本棚の作者別タブ" loading="lazy">
+            </div>
+            <figcaption>作者別タブ：グループ折りたたみ＆一括開閉に対応</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ==================== 4. 目次 ==================== -->
+      <section id="ch4" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">4</span>
+          <h2>目次</h2>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>上部ツールバーの3つのアイコン</h3>
+            <ul>
+              <li><strong>更新（回転矢印）</strong>：この小説の目次を最新状態に同期します。</li>
+              <li>
+                <strong>キャッシュ削除（ほうきアイコン）</strong>：この作品の端末内キャッシュ（保存済み本文・挿絵）をまとめて削除します。既読状態や本棚の登録情報はそのまま残り、次回開いたときに最新本文を再取得します。
+              </li>
+              <li><strong>小説削除（赤いゴミ箱）</strong>：本棚からこの小説を削除します（誤操作防止の確認ダイアログが表示されます）。</li>
+            </ul>
+
+            <h3>作品ヘッダーと「続きを読む」</h3>
+            <p>
+              上部のカードにタイトル・作者・あらすじ（タップで開閉）が表示され、<strong>「続きを読む」ボタン</strong>から前回読んでいた話（未読なら最初の閲覧可能な話）をすぐ開けます。
+            </p>
+
+            <h3>開いた瞬間の自動位置合わせ＆「前回」ハイライト</h3>
+            <p>
+              目次を開いた瞬間、<strong>最後に読んだ話がリストの一番上に来る位置へ自動移動</strong>し、対象の行がハイライト＋<strong>「前回」バッジ</strong>で強調表示されます。長い連載小説でも毎回スクロールして探す手間がありません。
+            </p>
+
+            <h3>各話リストの操作</h3>
+            <ul>
+              <li><strong>並び順切り替え</strong>：「全 ○○ 話」の右にある並び替えアイコンで昇順／降順を切り替えられます。</li>
+              <li>
+                <strong>1話だけのキャッシュ削除</strong>：端末にキャッシュ済みの話には<strong>チェックマーク</strong>が付きます。チェックマークをタップすると、その1話だけキャッシュを削除できます（作者による改稿を取り直したいときに便利です）。
+              </li>
+              <li><strong>有料・閲覧制限（ロック話）</strong>：課金・ログイン必須などで取得できない話には「有料/制限」バッジが付きます。また、未対応サイトの保留作品では上部に案内カードが表示されます。
+              </li>
+            </ul>
+          </div>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="目次画面（前回ハイライト・キャッシュ削除・続きを読む）">
+              <img src="./images/04_toc.png" alt="目次画面" loading="lazy">
+            </div>
+            <figcaption>目次画面：最後に読んだ話が先頭に表示され「前回」で強調</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ==================== 5. 読書画面 ==================== -->
+      <section id="ch5" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">5</span>
+          <h2>読書画面</h2>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>上下バーの表示・非表示</h3>
+            <p>
+              初期状態では本文に集中できるよう上下のバーが隠れています。<strong>画面の中央をタップ</strong>すると上バー・下バーが表示／非表示になります。
+            </p>
+            <p>
+              常に表示しておきたい場合は、表示設定から<strong>「上バーを常に表示」「下バーを常に表示」をそれぞれ個別にオン</strong>にできます。
+            </p>
+
+            <h3>上バーの機能</h3>
+            <ul>
+              <li><strong>←（戻る）</strong>：目次へ戻ります。</li>
+              <li><strong>↻（この話を再読み込み）</strong>：キャッシュを使わず、サイトからこの1話の最新本文を取り直します。</li>
+              <li><strong>TT（表示設定）</strong>：読書画面のまま表示設定シートを開きます。</li>
+            </ul>
+
+            <h3>下バーとジェスチャー操作</h3>
+            <ul>
+              <li><strong>前の話／次の話ボタン</strong>：前後の話へ移動します。中央に現在の話数（例：<code>41 / 674</code>）が表示されます。</li>
+              <li><strong>左右スワイプ</strong>：本文画面を左右にスワイプしても前の話・次の話へ移動できます。</li>
+              <li><strong>自動しおり＆自動既読</strong>：スクロール位置は自動保存され、ページの90%以上まで読むと自動的に「既読」になります。</li>
+            </ul>
+
+            <h3>有料・閲覧制限エピソードを開いたとき</h3>
+            <p>
+              有料話やログイン限定話を開いた場合は専用の案内画面が表示され、<strong>「ブラウザで開く」</strong>ボタンから元の小説サイトへ直接移動して読むことができます。
+            </p>
+          </div>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="読書画面（上下バー表示状態）">
+              <img src="./images/05_reader.png" alt="読書画面" loading="lazy">
+            </div>
+            <figcaption>読書画面：中央タップ（または常時表示設定）で上下バーを表示</figcaption>
+          </figure>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>読書画面からの表示設定シート</h3>
+            <p>
+              上バー右端の <strong>TT アイコン</strong> を押すと、本文の見た目を確認しながらその場で以下を調整できます。
+            </p>
+            <ul>
+              <li><strong>テーマ</strong>：白／セピア／ダーク／漆黒</li>
+              <li><strong>フォント</strong>：ゴシック体（標準）／明朝体</li>
+              <li><strong>文字サイズ・行間・左右余白</strong>：スライダーで細かく調整</li>
+              <li><strong>上下バーの表示</strong>：シート下部をスクロールすると「上バーを常に表示」「下バーを常に表示」を切り替えられます</li>
+            </ul>
+          </div>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="読書画面の表示設定ボトムシート">
+              <img src="./images/06_reader_settings.png" alt="リーダー表示設定ボトムシート" loading="lazy">
+            </div>
+            <figcaption>読書しながらリアルタイムに見た目や上下バー設定を変更</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ==================== 6. 設定画面 ==================== -->
+      <section id="ch6" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">6</span>
+          <h2>設定画面</h2>
+        </div>
+        <p>
+          本棚のツールバーにある歯車アイコンから「設定・データ管理」を開きます。設定項目は以下の6セクションに分かれています。
+        </p>
+
+        <div class="split-row">
+          <div>
+            <h3>① 定期更新チェック（バックグラウンド）</h3>
+            <ul>
+              <li><strong>自動で定期的に新着をチェック</strong>：オンにするとバックグラウンドで新着話を自動確認します。</li>
+              <li><strong>チェック間隔</strong>：1時間／3時間／6時間／12時間／24時間から選択可能。</li>
+              <li><strong>Wi-Fi接続時のみ実行</strong>：モバイル通信量を節約できます。</li>
+              <li><strong>新着話が見つかったら通知</strong>：更新作品名と新着話数を通知し、通知タップでそのまま目次を開けます。</li>
+              <li><strong>今すぐ実行</strong>：手動で即座にバックグラウンド更新チェックを走らせます（最終チェック日時と結果も確認可能）。</li>
+            </ul>
+
+            <h3>② URLリスト連携（PC・Google Drive）</h3>
+            <ul>
+              <li><strong>URLリストをエクスポート (.txt)</strong>：本棚のURLのみを1行1URLで書き出します。軽量でPC編集にも便利です。</li>
+              <li><strong>URLファイルからインポート (.txt / .csv)</strong>：ファイルから未登録URLを差分取り込み＆自動同期します。</li>
+              <li><strong>URLテキストを直接貼り付け</strong>：コピーしたURL一覧を貼り付けて一括登録できます。</li>
+            </ul>
+
+            <h3>③ フルバックアップ＆復元（ZIP）</h3>
+            <ul>
+              <li><strong>フルバックアップを作成 (.zip)</strong>：本棚・既読状態・サイト定義・各種設定を1つのZIPに丸ごと保存します（本文キャッシュを含める／含めないを選択可能）。</li>
+              <li><strong>フルバックアップから復元 (.zip)</strong>：ZIPの中身（作品数や作成日時）を事前確認してから完全復元できます。</li>
+            </ul>
+          </div>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="設定画面（上部：定期更新・URLリスト連携・フルバックアップ）">
+              <img src="./images/07_settings_top.png" alt="設定画面（上部）" loading="lazy">
+            </div>
+            <figcaption>設定画面（上部）</figcaption>
+          </figure>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>④ デフォルトリーダー設定（表示設定・デフォルトCSS）</h3>
+            <p>
+              アプリ全体の標準となる読書スタイルや配色をプレビュー付きで設定できます。
+            </p>
+            <ul>
+              <li><strong>カラーテーマ（白／セピア／ダーク／漆黒）</strong></li>
+              <li><strong>本棚・目次などアプリ全体にも適用</strong>：オンにすると読書画面だけでなく、本棚・目次・設定画面まで同じ配色テーマで統一されます。</li>
+              <li><strong>読書画面の上下バー表示</strong>：上バー／下バーそれぞれ独立して常時表示を設定できます。</li>
+              <li><strong>フォント・文字サイズ・行間・左右余白・デフォルトCSS</strong>：画面上部のプレビューで即座に見た目を確認しながら調整できます。</li>
+            </ul>
+
+            <h3>⑤ ストレージ・キャッシュ管理</h3>
+            <ul>
+              <li><strong>キャッシュ容量</strong>：現在端末に保存されている本文・挿絵画像の合計サイズを確認できます。</li>
+              <li><strong>全キャッシュをクリア</strong>：保存済みの全本文・画像キャッシュを削除します（本棚の登録作品や既読履歴は消えません）。</li>
+            </ul>
+
+            <h3>⑥ サイト定義（パーサー）</h3>
+            <p>
+              <strong>「サイト定義管理 (Adapter Studio)」</strong> を開き、対応サイトの追加・編集・削除を行います。
+            </p>
+          </div>
+          <div class="shot-gallery" style="grid-template-columns: 1fr; margin: 0;">
+            <figure class="shot-figure">
+              <div class="shot-frame" data-zoom="設定画面（下部：表示設定・キャッシュ管理・サイト定義管理）">
+                <img src="./images/08_settings_bottom.png" alt="設定画面（下部）" loading="lazy">
+              </div>
+              <figcaption>設定画面（下部）</figcaption>
+            </figure>
+          </div>
+        </div>
+
+        <div class="shot-gallery">
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="デフォルトリーダー設定画面（リアルタイムプレビュー・全画面テーマ適用・上下バー常時表示）">
+              <img src="./images/09_default_display_settings.png" alt="デフォルトリーダー設定画面" loading="lazy">
+            </div>
+            <figcaption>デフォルト表示設定：プレビューを見ながら全画面テーマや上下バーを調整</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ==================== 7. サイト定義管理 ==================== -->
+      <section id="ch7" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">7</span>
+          <h2>サイト定義管理（自作・共有ガイド）</h2>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>サイト定義管理画面でできること</h3>
+            <ul>
+              <li><strong>サイト定義マーケットを開く</strong>：上部の青いカードから公式／野良のカタログを開きます。</li>
+              <li><strong>コード／ファイル取込</strong>：共有コード（<code>UNR1:...</code>）・<code>.unr.json</code> ファイル・URL
+                からサイト定義を取り込みます。</li>
+              <li><strong>導入済み定義の編集・削除</strong>：各サイト右側の鉛筆アイコンから定義の中身を確認・編集できます。</li>
+              <li><strong>新規作成（＋ボタン）</strong>：新しい小説サイト用の定義をゼロから作成します。</li>
+            </ul>
+          </div>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="サイト定義管理画面">
+              <img src="./images/10_adapter_studio.png" alt="サイト定義管理画面" loading="lazy">
+            </div>
+            <figcaption>サイト定義管理：マーケット誘導・取込・導入済み一覧</figcaption>
+          </figure>
+        </div>
+
+        <div class="split-row">
+          <div>
+            <h3>新規作成（YAML方式／JavaScript方式）</h3>
+            <p>
+              サイト定義の編集画面では、対象サイトの構造に合わせて2つの方式を選べます。
+            </p>
+            <ul>
+              <li>
+                <strong>YAML方式（おすすめ・高速）</strong>：CSSセレクタでタイトル・作者・あらすじ・各話リンク・本文エリアを指定します。一般的なHTML構成の小説サイトならほぼ対応でき、動作も非常に高速です。
+              </li>
+              <li><strong>JavaScript方式（高度なサイト向け）</strong>：ページ内で動的にHTMLが組み立てられるサイトや、JSON抽出・複雑なURL変換が必要なサイト向けです。</li>
+            </ul>
+
+            <h3>アプリ内取得テスト・カスタムCSS・共有</h3>
+            <ul>
+              <li><strong>リアルタイム取得テスト</strong>：編集画面の下部で実際の作品URLを入力すると、本棚を汚さずに目次と第1話本文の抽出結果をその場でテストできます。</li>
+              <li><strong>サイト別カスタムCSS</strong>：特定サイトだけルビや挿絵・段落の見た目を微調整したい場合にCSSを記述できます。</li>
+              <li><strong>共有・配布</strong>：右上の共有アイコンから <code>UNR1:...</code> 共有コードをコピーして他の人へ渡せます。また、PCブラウザから<a
+                  href="../">Webビルダー</a>を使えば、HTMLを貼り付けてテストしながらそのまま野良カタログへ公開できます。</li>
+            </ul>
+          </div>
+          <figure class="shot-figure">
+            <div class="shot-frame" data-zoom="サイト定義の新規作成画面">
+              <img src="./images/12_adapter_edit.png" alt="サイト定義の新規作成画面" loading="lazy">
+            </div>
+            <figcaption>サイト定義編集：YAML／JavaScript切替・一覧＆本文ルール入力</figcaption>
+          </figure>
+        </div>
+        <div class="callout">
+          <strong>詳しいビルダーの使い方・YAML全キー・JavaScript（AppBridge）API リファレンス</strong>
+          Webビルダーの詳しい手順、YAML の全設定キー（セレクタの <code>@属性名</code>・<code>regex_replace</code>・有料話ロック検知など）、JavaScript 定義で使える
+          <code>window.AppBridge</code> メソッド一覧と実装テンプレートは、専用の技術ページにまとめています。<br>
+          <a href="./builder.html" style="display:inline-block;margin-top:8px;font-weight:700;color:var(--primary);">→
+            サイト定義ビルダー＆技術リファレンスを開く</a>
+        </div>
+      </section>
+
+      <!-- ==================== 8. FAQ ==================== -->
+      <section id="ch8" class="chapter-card">
+        <div class="chapter-header">
+          <span class="chapter-num">8</span>
+          <h2>よくある質問・トラブルシューティング</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>話の内容が作者によって修正された／表示が崩れたときは？</summary>
+            <p>
+              一度開いた話は端末キャッシュから高速表示されるため、最新内容を取り直したい場合は以下のいずれかを行ってください。<br>
+              ・<strong>読書画面</strong>：上バーの <strong>↻（この話を再読み込み）</strong> を押すとその場で最新本文を再取得します。<br>
+              ・<strong>目次</strong>：1話だけなら各話の<strong>チェックマーク</strong>をタップして削除、作品全体なら上部ツールバーの<strong>ほうきアイコン</strong>でキャッシュを削除すると、次回開いたときに最新本文を取得します。
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>機種変更やデータ移行は「URLリスト連携」と「フルバックアップ」どちらを使えばいい？</summary>
+            <p>
+              ・<strong>同じ状態のまま完全に引っ越したい場合</strong>：<strong>フルバックアップ (.zip)</strong>
+              がおすすめです。本棚・既読位置・導入済みサイト定義・表示設定まで丸ごと復元できます。<br>
+              ・<strong>PCで登録URL一覧を編集したい／別端末と作品リストだけ軽く共有したい場合</strong>：<strong>URLリスト連携 (.txt)</strong>
+              が便利です。テキスト1行につき1URLのシンプルな形式で管理できます。
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>全話を一括でオフライン保存（一括ダウンロード）できますか？</summary>
+            <p>
+              いいえ、小説サイト側への大量アクセス負荷を避けるため、全話一括ダウンロード機能は意図的に設けていません。<strong>一度開いた話のみ自動でキャッシュ</strong>される仕組みになっています。
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>有料話やログインが必要なエピソードが読めません</summary>
+            <p>
+              課金・会員限定・年齢認証などの制限があるエピソードはアプリ内では取得せず、目次に「有料/制限」バッジが表示されます。読書画面に表示される<strong>「ブラウザで開く」</strong>ボタンから元の小説サイトへ移動してお読みください。
+            </p>
+          </details>
+
+          <details class="faq-item">
+            <summary>お気に入りの小説サイトが対応していません</summary>
+            <p>
+              まずは <strong>設定 → サイト定義管理 → サイト定義マーケット（野良・掲示板タブ）</strong>
+              で検索してみてください。見つからない場合でもURLを本棚へ「保留」登録しておき、後からサイト定義を追加（または<a href="../">Webビルダー</a>で作成）することで読めるようになります。
+            </p>
+          </details>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="manual-footer">
+    <div class="container manual-footer-inner">
+      <span>万能小説リーダー（UniversalNovelReader）公式使い方ガイド</span>
+      <a href="../">サイト定義カタログ＆Webビルダーへ →</a>
+    </div>
+  </footer>
+
+  <!-- 画像拡大ライトボックス -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="スクリーンショット拡大表示">
+    <img id="lightbox-img" src="" alt="">
+    <p id="lightbox-caption" class="lightbox-caption"></p>
+  </div>
+
+  <script>
+    (function () {
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCap = document.getElementById('lightbox-caption');
+
+      document.querySelectorAll('.shot-frame').forEach((frame) => {
+        frame.addEventListener('click', () => {
+          const img = frame.querySelector('img');
+          if (!img) return;
+          lbImg.src = img.src;
+          lbImg.alt = img.alt;
+          lbCap.textContent = frame.dataset.zoom || img.alt || '';
+          lightbox.hidden = false;
+        });
+      });
+
+      const close = () => {
+        lightbox.hidden = true;
+        lbImg.src = '';
+      };
+
+      lightbox.addEventListener('click', close);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !lightbox.hidden) close();
+      });
+
+      // スクロール位置に応じてサイド目次の現在章をハイライト
+      const links = Array.from(document.querySelectorAll('.manual-toc a'));
+      const sections = links
+        .map((a) => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+      if ('IntersectionObserver' in window && sections.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = '#' + entry.target.id;
+                links.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === id));
+              }
+            });
+          },
+          { rootMargin: '-15% 0px -70% 0px', threshold: 0 }
+        );
+        sections.forEach((sec) => io.observe(sec));
+      }
+    })();
+  </script>
+</body>
+
+</html>
