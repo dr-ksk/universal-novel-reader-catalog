@@ -2,9 +2,16 @@
 
 Android アプリ **「万能小説 (UniversalNovelReader)」** 向けのサイト定義（パーサー）を作成・テスト・匿名共有するための **Cloudflare Pages + Functions + D1** 完結型カタログリポジトリです。
 
+## 公開ページ（Cloudflare Pages）
+
+- **サイト定義カタログ＆Webビルダー**: https://universal-novel-reader-catalog.pages.dev/
+- **使い方ガイド（説明書）**: https://universal-novel-reader-catalog.pages.dev/manual/
+- **サイト定義ビルダー＆技術リファレンス**: https://universal-novel-reader-catalog.pages.dev/manual/builder
+
 ## 構成
 
 - `index.html`, `app.js`, `styles.css` — Web カタログ＆ブラウザ内テスト付きビルダー
+- `manual/` — アプリ使い方ガイド（`index.html`）およびサイト定義ビルダー＆技術リファレンス（`builder.html`）
 - `official/` — 管理者が検証した公式サイト定義（`.unr.json`）と `index.json`
 - `functions/` — Cloudflare Pages Functions（API サーバー）
   - `GET /official/index.json` — 公式カタログ配信（アクセス元ドメインで `download_url` を自動解決）
