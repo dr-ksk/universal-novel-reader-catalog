@@ -478,6 +478,10 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
             </thead>
             <tbody>
               <tr>
+                <td><code>checkBatch(urls)</code>（任意）</td>
+                <td>本棚一括更新時に、同一サイト定義に属する全作品の URL 配列 <code>string[]</code> をまとめて受け取ります（<code>async</code> 可・タイムアウト45秒）。一括 API 照会などで<strong>詳細更新が必要な URL だけの配列</strong>を返すと、残りの作品を一括スキップして高速化できます（例外時は安全のため全件通常チェックへフォールバック）。</td>
+              </tr>
+              <tr>
                 <td><code>checkIndexFast(currentUrl, isBatchSync)</code>（任意）</td>
                 <td>定義されている場合、目次HTML取得より先に呼ばれます（<code>async</code> 可）。API による高速差分チェックや <code>markIndexUnchanged</code> / <code>upsertTailEpisodes</code> の呼び出しに最適です。<code>isBatchSync</code> は本棚一括・定期更新時に <code>true</code>、単体更新時に <code>false</code>。</td>
               </tr>
