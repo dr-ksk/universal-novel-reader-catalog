@@ -461,12 +461,12 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
           <h2>JavaScript定義 ＆ <code>window.AppBridge</code> API リファレンス</h2>
         </div>
         <p>
-          JavaScript方式のアダプターは、対象URLを読み込んだ<strong>ヘッドレス Android WebView</strong> 上で実行されます（<code>javaScriptEnabled = true</code>、<code>domStorageEnabled = true</code>、ネットワーク画像は高速化のため自動ブロック）。
+          JavaScript方式のアダプターは、既定で<strong>WebView を使わない軽量 QuickJS エンジン＋ネイティブ Jsoup / OkHttp</strong>上で高速・省メモリに実行されます（画面オフ時もタイマーが止まらず、HTML解析はネイティブ側で行われます）。ブラウザ上での動的JS描画や WebView Cookie が必須なサイトのみ、<code>metadata</code> に <code>use_webview: true</code>（またはコメント <code>// @use-webview</code>）を記載することで従来のヘッドレス WebView へフォールバックできます。
         </p>
 
         <h3>5-1. <code>SiteAdapter</code> オブジェクトのエントリポイント</h3>
         <p>
-          スクリプト内でグローバル変数 <code>const SiteAdapter = { ... };</code> を定義します。ページ読み込み完了時にアプリが自動で次のメソッドを呼び出します。
+          スクリプト内でグローバル変数 <code>const SiteAdapter = { ... };</code> を定義します。同期・本文取得時にアプリが自動で次のメソッドを呼び出します。
         </p>
         <div class="table-scroll">
           <table class="spec-table">
@@ -478,12 +478,57 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
             </thead>
             <tbody>
               <tr>
-                <td><code>parseIndex(html, currentUrl)</code></td>
-                <td>目次同期時に実行（<code>async</code> 可）。<code>html</code> はページ全体の <code>outerHTML</code>、<code>currentUrl</code> は対象小説のトップURL。処理完了時に <code>window.AppBridge.saveNovelIndex(...)</code> を呼び出します。</td>
+                <td><code>checkIndexFast(currentUrl, isBatchSync)</code>（任意）</td>
+                <td>定義されている場合、目次HTML取得より先に呼ばれます（<code>async</code> 可）。API による高速差分チェックや <code>markIndexUnchanged</code> / <code>upsertTailEpisodes</code> の呼び出しに最適です。<code>isBatchSync</code> は本棚一括・定期更新時に <code>true</code>、単体更新時に <code>false</code>。</td>
+              </tr>
+              <tr>
+                <td><code>parseIndex(html, currentUrl, isBatchSync)</code></td>
+                <td>目次同期時に実行（<code>async</code> 可）。<code>html</code> は目次ページの HTML、<code>currentUrl</code> は対象小説のトップURL。処理完了時に <code>window.AppBridge.saveNovelIndex(...)</code>（または <code>markIndexUnchanged</code>）を呼び出します。</td>
               </tr>
               <tr>
                 <td><code>parseEpisode(html, currentUrl)</code></td>
-                <td>各話の本文取得時に実行（<code>async</code> 可）。<code>html</code> は各話ページの <code>outerHTML</code>、<code>currentUrl</code> は話URL。処理完了時に <code>window.AppBridge.saveEpisodeContent(...)</code> または <code>window.AppBridge.reportEpisodeLocked(...)</code> を呼び出します。</td>
+                <td>各話の本文取得時に実行（<code>async</code> 可）。<code>html</code> は各話ページの HTML、<code>currentUrl</code> は話URL。処理完了時に <code>window.AppBridge.saveEpisodeContent(...)</code> または <code>window.AppBridge.reportEpisodeLocked(...)</code> を呼び出します。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>5-1b. ネイティブ HTML 解析 <code>Html</code> API（推奨・パターンA）</h3>
+        <p>
+          QuickJS 実行環境では、ネイティブ Jsoup を直接呼び出す軽量 API <code>Html.parse(html, baseUrl?)</code> が利用できます（既存の <code>new DOMParser()</code>・<code>document</code>・<code>new URL()</code>・<code>fetch()</code> も互換シム経由でそのまま動作します）。
+        </p>
+        <div class="table-scroll">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th class="col-key">メソッド</th>
+                <th>説明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Html.parse(html, baseUrl?)</code></td>
+                <td>ネイティブ Jsoup で HTML をパースし、軽量ドキュメントオブジェクトを返します。</td>
+              </tr>
+              <tr>
+                <td><code>doc.text(css?)</code> / <code>doc.html(css?)</code></td>
+                <td>セレクタに一致する先頭要素のテキスト（<code>&lt;script&gt;</code> は中身JSON）または内側 HTML を取得します。</td>
+              </tr>
+              <tr>
+                <td><code>doc.attr(css, attrName)</code></td>
+                <td>セレクタに一致する先頭要素の属性値（<code>href</code> 等）を取得します。</td>
+              </tr>
+              <tr>
+                <td><code>doc.select(css)</code> / <code>doc.selectFirst(css)</code></td>
+                <td>一致する要素配列（<code>forEach</code> 可）または先頭要素を取得します。各要素は <code>.text()</code>・<code>.html()</code>・<code>.attr(name)</code>・<code>.href</code>・<code>.matches(css)</code>・<code>.remove()</code>・<code>.closest(css)</code> に対応。</td>
+              </tr>
+              <tr>
+                <td><code>doc.remove(css)</code> / <code>doc.release()</code></td>
+                <td>不要要素をセレクタで一括削除します。ループ内で多数パースする場合は <code>doc.release()</code> で即時解放できます（上限超過時も自動解放）。</td>
+              </tr>
+              <tr>
+                <td><code>Html.resolveUrl(raw, base)</code></td>
+                <td>相対URLを絶対URLへ解決します（<code>new URL(raw, base).href</code> も使用可）。</td>
               </tr>
             </tbody>
           </table>
@@ -534,6 +579,31 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
                 <td><code>AppBridge.isCached(episodeUrl)</code></td>
                 <td><code>boolean</code></td>
                 <td>指定した話URLがすでに端末にキャッシュ済みかを返します。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridgeAsync.httpGet(url, headers?)</code></td>
+                <td><code>Promise&lt;string&gt;</code></td>
+                <td>ネイティブ OkHttp による非同期 HTTP GET。<code>await window.AppBridgeAsync.httpGet(url, headers)</code> で利用できます。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridgeAsync.sleep(ms)</code></td>
+                <td><code>Promise&lt;void&gt;</code></td>
+                <td>Kotlin コルーチンの <code>delay</code> による非同期スリープ。画面オフ時でも止まらず安全に待機できます。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.getNovelSummaryJson(topUrl)</code></td>
+                <td><code>string</code></td>
+                <td>登録済み小説の現在状態（<code>exists</code>・<code>episodeCount</code>・<code>storedEpisodeCount</code>・<code>lastUpdatedAt</code>・<code>lastChapter</code>）を JSON で返します。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.markIndexUnchanged(topUrl)</code></td>
+                <td><code>void</code></td>
+                <td>目次に変化がなかったことを通知し、HTML目次保存をスキップしてチェック日時のみ更新します。</td>
+              </tr>
+              <tr>
+                <td><code>AppBridge.upsertTailEpisodes(jsonString)</code></td>
+                <td><code>void</code></td>
+                <td>末尾ページ差分取得で得たエピソード配列のみを既存小説へ高速反映します（<code>contentHtml</code> 同梱でキャッシュ同時保存可）。</td>
               </tr>
               <tr>
                 <td><code>AppBridge.log(message)</code></td>
@@ -635,7 +705,7 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
           </table>
         </div>
 
-        <h3>JavaScript 実装テンプレート（複数ページ取得・ロック検知付き）</h3>
+        <h3>JavaScript 実装テンプレート（QuickJS ＋ ネイティブ <code>Html.parse</code>）</h3>
         <div class="code-block-wrap">
           <div class="code-block-head">
             <span>example_adapter.js</span>
@@ -650,23 +720,23 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
   },
 
   parseIndex: async function(html, currentUrl) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, "text/html");
-    const title = doc.querySelector("h1")?.textContent.trim() || doc.title || "無題";
-    const author = doc.querySelector(".author")?.textContent.trim() || "";
-    const synopsis = doc.querySelector(".synopsis")?.textContent.trim() || "";
+    const doc = Html.parse(html, currentUrl);
+    const title = doc.text("h1") || doc.title || "無題";
+    const author = doc.text(".author");
+    const synopsis = doc.text(".synopsis");
 
     const episodes = [];
     const collect = (targetDoc, baseUrl) => {
-      targetDoc.querySelectorAll(".episode-list li").forEach((li) => {
-        const a = li.querySelector("a");
-        const isLocked = !!li.querySelector(".paid-icon");
-        const href = a ? new URL(a.getAttribute("href"), baseUrl).href : `${baseUrl}#locked-${episodes.length + 1}`;
+      targetDoc.select(".episode-list li").forEach((li) => {
+        const a = li.selectFirst("a");
+        const isLocked = Boolean(li.selectFirst(".paid-icon"));
+        const rawHref = a ? a.attr("href") : "";
+        const href = rawHref ? Html.resolveUrl(rawHref, baseUrl) : `${baseUrl}#locked-${episodes.length + 1}`;
         episodes.push({
           index: episodes.length + 1,
-          title: (a ? a.textContent : li.textContent).trim(),
+          title: (a ? a.text() : li.text()).trim(),
           url: href,
-          updatedAt: li.querySelector(".date")?.textContent.trim() || "",
+          updatedAt: li.text(".date"),
           isLocked: isLocked,
           lockReason: isLocked ? "有料エピソードのためブラウザでお読みください" : ""
         });
@@ -675,17 +745,18 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
 
     collect(doc, currentUrl);
 
-    // 2ページ目以降がある場合は AppBridge.httpGet + sleep で安全に巡回
-    let nextHref = doc.querySelector(".pager-next a")?.getAttribute("href");
+    // 2ページ目以降がある場合は AppBridgeAsync.httpGet + sleep で安全に巡回
+    let nextHref = doc.attr(".pager-next a", "href");
     let page = 1;
     while (nextHref && page < 20) {
-      const nextUrl = new URL(nextHref, currentUrl).href;
-      window.AppBridge.sleep(1000);
-      const nextHtml = window.AppBridge.httpGet(nextUrl);
+      const nextUrl = Html.resolveUrl(nextHref, currentUrl);
+      await window.AppBridgeAsync.sleep(1000);
+      const nextHtml = await window.AppBridgeAsync.httpGet(nextUrl);
       if (!nextHtml) break;
-      const nextDoc = parser.parseFromString(nextHtml, "text/html");
+      const nextDoc = Html.parse(nextHtml, nextUrl);
       collect(nextDoc, nextUrl);
-      nextHref = nextDoc.querySelector(".pager-next a")?.getAttribute("href");
+      nextHref = nextDoc.attr(".pager-next a", "href");
+      nextDoc.release();
       page++;
     }
 
@@ -699,27 +770,26 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
   },
 
   parseEpisode: async function(html, currentUrl) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, "text/html");
+    const doc = Html.parse(html, currentUrl);
 
-    if (doc.querySelector(".paywall-box")) {
+    if (doc.selectFirst(".paywall-box")) {
       window.AppBridge.reportEpisodeLocked(currentUrl, "有料話のためアプリでは取得できません");
       return;
     }
 
-    const title = doc.querySelector("h1.episode-title")?.textContent.trim() || doc.title || "";
-    const contentEl = doc.querySelector("#novel-content");
+    const title = doc.text("h1.episode-title") || doc.title || "";
+    const contentEl = doc.selectFirst("#novel-content");
     if (!contentEl) {
       window.AppBridge.reportEpisodeLocked(currentUrl, "本文を取得できませんでした（非公開またはログイン限定）");
       return;
     }
 
-    contentEl.querySelectorAll("script, style, header, footer, nav").forEach((el) => el.remove());
+    contentEl.remove("script, style, header, footer, nav");
 
     window.AppBridge.saveEpisodeContent(JSON.stringify({
       episodeUrl: currentUrl,
       episodeTitle: title,
-      contentHtml: contentEl.innerHTML
+      contentHtml: contentEl.html()
     }));
   }
 };</code></pre>
