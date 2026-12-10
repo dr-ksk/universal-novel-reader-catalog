@@ -4,22 +4,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>万能小説リーダー 使い方ガイド（説明書）</title>
-  <link rel="stylesheet" href="../styles.css?v=4">
-  <link rel="stylesheet" href="./manual.css?v=2">
+  <title>アプリの使い方 — 万能小説</title>
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <link rel="stylesheet" href="/portal.css?v=1">
+  <link rel="stylesheet" href="/manual/manual.css?v=2">
 </head>
 
 <body>
   <header class="site-header">
-    <div class="container header-inner" style="padding-bottom: 20px;">
+    <div class="container header-inner" style="padding-bottom: 18px;">
       <div class="header-brand">
-        <h1>万能小説リーダー 使い方ガイド</h1>
+        <h1><a href="/" class="brand-link">万能小説</a> — アプリの使い方</h1>
         <p class="subtitle">UniversalNovelReader 操作説明書（スクリーンショット付き）</p>
       </div>
-      <div class="header-links header-actions-group">
-        <a href="./builder.html" class="btn btn-outline">ビルダー技術ガイド</a>
-        <a href="../" class="btn btn-outline">← サイト定義ハブへ戻る</a>
-      </div>
+      <nav class="global-nav" aria-label="メインナビゲーション">
+        <a href="/">トップ</a>
+        <a href="/manual/" class="active">アプリの使い方</a>
+        <a href="/adapters/">サイト定義の説明</a>
+        <a href="/catalog/">カタログ一覧</a>
+        <a href="/builder/">サイト定義ビルダー</a>
+      </nav>
     </div>
   </header>
 
@@ -39,7 +43,8 @@
         <li><a href="#ch8">8. よくある質問（FAQ）</a></li>
       </ol>
       <div class="toc-divider"></div>
-      <a href="./builder.html" class="toc-sub-link">ビルダー＆技術リファレンス →</a>
+      <a href="/adapters/" class="toc-sub-link">サイト定義の説明＆技術ガイド →</a>
+      <a href="/builder/" class="toc-sub-link" style="margin-top:6px;">サイト定義ビルダー →</a>
     </aside>
 
     <!-- 右メイン本文 -->
@@ -215,9 +220,9 @@
 
         <h3>自分で新しいサイト定義を作成する</h3>
         <p>
-          対応したいサイトがどこにもない場合は、アプリ内の<strong>サイト定義編集画面</strong>や、このサイトの<strong><a href="../">Webビルダー</a></strong>を使って YAML
+          対応したいサイトがどこにもない場合は、アプリ内の<strong>サイト定義編集画面</strong>や、このサイトの<strong><a href="/builder/">サイト定義ビルダー</a></strong>を使って YAML
           または JavaScript で自作できます。概要は <a href="#ch7">第7章「サイト定義管理」</a>、詳しい記述仕様や使えるAPIは <a
-            href="./builder.html"><strong>サイト定義ビルダー＆技術リファレンス</strong></a> をご覧ください。
+            href="/adapters/"><strong>サイト定義の説明＆技術リファレンス</strong></a> をご覧ください。
         </p>
       </section>
 
@@ -237,7 +242,7 @@
                 <strong>ツールバー</strong>：左から順に次のボタンが並びます。
                 <ul>
                   <li><strong>＋（小説追加）</strong>：URL入力ダイアログを開きます。</li>
-                  <li><strong>更新（回転矢印）</strong>：本棚の全作品の最新話を一括チェックします。</li>
+                  <li><strong>更新（回転矢印）</strong>：本棚の全作品の最新話を一括チェックします。処理中は同じ位置が<strong>ぐるぐる回るスピナー表示</strong>になり、スピナーをタップすると「動作ログ」画面で進捗確認や処理の中止ができます。</li>
                   <li><strong>設定（歯車）</strong>：設定画面を開きます。</li>
                   <li><strong>並び順ボタン</strong>：現在の並び替え条件を表示し、タップで変更シートを開きます。</li>
                   <li><strong>矢印（↑ / ↓）</strong>：昇順・降順をワンタップで反転します。</li>
@@ -248,7 +253,7 @@
 
             <h3>一覧の各行の見方</h3>
             <p>
-              各作品は見やすい2行構成で横線区切りになっています。1行目に作品タイトルとサイト名（未対応の場合は「保留」）、2行目に作者名・総話数・更新日時・未読件数が表示されます。
+              各作品は見やすい2行構成で横線区切りになっています。1行目に作品タイトルと右端の<strong>残り話数バッジ</strong>（途中から読んでいる場合は既読話より後ろの未読話数のみカウント。最新まで既読なら「最新済」、未読のみなら灰色表示）、2行目にサイト名（未対応の場合は「保留」）・作者名・総話数・更新日時が表示されます。
             </p>
           </div>
           <figure class="shot-figure">
@@ -302,7 +307,7 @@
           <div>
             <h3>上部ツールバーの3つのアイコン</h3>
             <ul>
-              <li><strong>更新（回転矢印）</strong>：この小説の目次を最新状態に同期します。</li>
+              <li><strong>更新（回転矢印）</strong>：この小説の目次を最新状態に同期します。処理中はスピナー表示に変わり、タップすると動作ログ画面で進行状況の確認や中止ができます。</li>
               <li>
                 <strong>キャッシュ削除（ほうきアイコン）</strong>：この作品の端末内キャッシュ（保存済み本文・挿絵）をまとめて削除します。既読状態や本棚の登録情報はそのまま残り、次回開いたときに最新本文を再取得します。
               </li>
@@ -411,7 +416,7 @@
           <h2>設定画面</h2>
         </div>
         <p>
-          本棚のツールバーにある歯車アイコンから「設定・データ管理」を開きます。設定項目は以下の6セクションに分かれています。
+          本棚のツールバーにある歯車アイコンから「設定・データ管理」を開きます。設定画面の項目は大きく以下のセクションに分かれています（更新処理中でも設定画面・動作ログ・サイト定義管理・URLエクスポート等は操作可能です）。
         </p>
 
         <div class="split-row">
@@ -425,14 +430,20 @@
               <li><strong>今すぐ実行</strong>：手動で即座にバックグラウンド更新チェックを走らせます（最終チェック日時と結果も確認可能）。</li>
             </ul>
 
-            <h3>② URLリスト連携（PC・Google Drive）</h3>
+            <h3>② 動作ログ ＆ バックグラウンド同期保護</h3>
+            <ul>
+              <li><strong>動作ログ（最大200件）</strong>：一括更新・目次更新・URL取り込み・定期更新の実行履歴を最新最大200件まで保存します。ログのコピー・クリアに対応しており、<strong>処理中は右上の「中止」ボタンからいつでも処理を停止</strong>できます。</li>
+              <li><strong>フォアグラウンド同期保護</strong>：長時間の更新やURL一括取り込みは、画面をオフにしたり別アプリへ移っても途中で止まりにくいよう保護されます。数秒以上続く処理では通知バーに進行状況と<strong>「中止」</strong>ボタンが表示され、通知タップで動作ログ画面を開けます。</li>
+            </ul>
+
+            <h3>③ URLリスト連携（PC・Google Drive）</h3>
             <ul>
               <li><strong>URLリストをエクスポート (.txt)</strong>：本棚のURLのみを1行1URLで書き出します。軽量でPC編集にも便利です。</li>
               <li><strong>URLファイルからインポート (.txt / .csv)</strong>：ファイルから未登録URLを差分取り込み＆自動同期します。</li>
               <li><strong>URLテキストを直接貼り付け</strong>：コピーしたURL一覧を貼り付けて一括登録できます。</li>
             </ul>
 
-            <h3>③ フルバックアップ＆復元（ZIP）</h3>
+            <h3>④ フルバックアップ＆復元（ZIP）</h3>
             <ul>
               <li><strong>フルバックアップを作成 (.zip)</strong>：本棚・既読状態・サイト定義・各種設定を1つのZIPに丸ごと保存します（本文キャッシュを含める／含めないを選択可能）。</li>
               <li><strong>フルバックアップから復元 (.zip)</strong>：ZIPの中身（作品数や作成日時）を事前確認してから完全復元できます。</li>
@@ -448,7 +459,7 @@
 
         <div class="split-row">
           <div>
-            <h3>④ デフォルトリーダー設定（表示設定・デフォルトCSS）</h3>
+            <h3>⑤ デフォルトリーダー設定（表示設定・デフォルトCSS）</h3>
             <p>
               アプリ全体の標準となる読書スタイルや配色をプレビュー付きで設定できます。
             </p>
@@ -459,13 +470,13 @@
               <li><strong>フォント・文字サイズ・行間・左右余白・デフォルトCSS</strong>：画面上部のプレビューで即座に見た目を確認しながら調整できます。</li>
             </ul>
 
-            <h3>⑤ ストレージ・キャッシュ管理</h3>
+            <h3>⑥ ストレージ・キャッシュ管理</h3>
             <ul>
               <li><strong>キャッシュ容量</strong>：現在端末に保存されている本文・挿絵画像の合計サイズを確認できます。</li>
               <li><strong>全キャッシュをクリア</strong>：保存済みの全本文・画像キャッシュを削除します（本棚の登録作品や既読履歴は消えません）。</li>
             </ul>
 
-            <h3>⑥ サイト定義（パーサー）</h3>
+            <h3>⑦ サイト定義（パーサー）</h3>
             <p>
               <strong>「サイト定義管理 (Adapter Studio)」</strong> を開き、対応サイトの追加・編集・削除を行います。
             </p>
@@ -504,6 +515,7 @@
               <li><strong>サイト定義マーケットを開く</strong>：上部の青いカードから公式／野良のカタログを開きます。</li>
               <li><strong>コード／ファイル取込</strong>：共有コード（<code>UNR1:...</code>）・<code>.unr.json</code> ファイル・URL
                 からサイト定義を取り込みます。</li>
+              <li><strong>有効／無効の切り替え（公式定義にも対応）</strong>：各サイト定義のスイッチで有効・無効を切り替えられます。無効化した定義は一覧の下へ灰色で移動します。同じドメインに対応する別の定義がある場合、登録済み作品は自動で有効な定義へ引き継がれるため、公式定義と野良定義を切り替えたいときも安心です。</li>
               <li><strong>導入済み定義の編集・削除</strong>：各サイト右側の鉛筆アイコンから定義の中身を確認・編集できます。</li>
               <li><strong>新規作成（＋ボタン）</strong>：新しい小説サイト用の定義をゼロから作成します。</li>
             </ul>
@@ -526,7 +538,7 @@
               <li>
                 <strong>YAML方式（おすすめ・高速）</strong>：CSSセレクタでタイトル・作者・あらすじ・各話リンク・本文エリアを指定します。一般的なHTML構成の小説サイトならほぼ対応でき、動作も非常に高速です。
               </li>
-              <li><strong>JavaScript方式（高度なサイト向け）</strong>：ページ内で動的にHTMLが組み立てられるサイトや、JSON抽出・複雑なURL変換が必要なサイト向けです。</li>
+              <li><strong>JavaScript方式（高度なサイト向け）</strong>：API連携・JSON抽出・複雑なURL変換・独自記法変換が必要なサイト向けです。軽量エンジン（QuickJS＋ネイティブJsoup）でWebViewを使わず高速動作し、ブラウザ描画が必須なサイトのみ自動でWebViewへフォールバックします。</li>
             </ul>
 
             <h3>アプリ内取得テスト・カスタムCSS・共有</h3>
@@ -534,7 +546,7 @@
               <li><strong>リアルタイム取得テスト</strong>：編集画面の下部で実際の作品URLを入力すると、本棚を汚さずに目次と第1話本文の抽出結果をその場でテストできます。</li>
               <li><strong>サイト別カスタムCSS</strong>：特定サイトだけルビや挿絵・段落の見た目を微調整したい場合にCSSを記述できます。</li>
               <li><strong>共有・配布</strong>：右上の共有アイコンから <code>UNR1:...</code> 共有コードをコピーして他の人へ渡せます。また、PCブラウザから<a
-                  href="../">Webビルダー</a>を使えば、HTMLを貼り付けてテストしながらそのまま野良カタログへ公開できます。</li>
+                  href="/builder/">サイト定義ビルダー</a>を使えば、HTMLを貼り付けてテストしながらそのまま野良カタログへ公開できます。</li>
             </ul>
           </div>
           <figure class="shot-figure">
@@ -545,11 +557,11 @@
           </figure>
         </div>
         <div class="callout">
-          <strong>詳しいビルダーの使い方・YAML全キー・JavaScript（AppBridge）API リファレンス</strong>
+          <strong>詳しいビルダーの使い方・YAML全キー・JavaScript（QuickJS / AppBridge）API リファレンス</strong>
           Webビルダーの詳しい手順、YAML の全設定キー（セレクタの <code>@属性名</code>・<code>regex_replace</code>・有料話ロック検知など）、JavaScript 定義で使える
-          <code>window.AppBridge</code> メソッド一覧と実装テンプレートは、専用の技術ページにまとめています。<br>
-          <a href="./builder.html" style="display:inline-block;margin-top:8px;font-weight:700;color:var(--primary);">→
-            サイト定義ビルダー＆技術リファレンスを開く</a>
+          <code>Html.parse</code>・<code>checkBatch</code>・<code>window.AppBridge</code> メソッド一覧と実装テンプレートは、専用の説明ページにまとめています。<br>
+          <a href="/adapters/" style="display:inline-block;margin-top:8px;font-weight:700;color:var(--primary);">→
+            サイト定義の説明＆技術リファレンスを開く</a>
         </div>
       </section>
 
@@ -598,7 +610,7 @@
             <summary>お気に入りの小説サイトが対応していません</summary>
             <p>
               まずは <strong>設定 → サイト定義管理 → サイト定義マーケット（野良・掲示板タブ）</strong>
-              で検索してみてください。見つからない場合でもURLを本棚へ「保留」登録しておき、後からサイト定義を追加（または<a href="../">Webビルダー</a>で作成）することで読めるようになります。
+              で検索してみてください。見つからない場合でもURLを本棚へ「保留」登録しておき、後からサイト定義を追加（または<a href="/builder/">サイト定義ビルダー</a>で作成）することで読めるようになります。
             </p>
           </details>
         </div>
@@ -609,8 +621,8 @@
 
   <footer class="manual-footer">
     <div class="container manual-footer-inner">
-      <span>万能小説リーダー（UniversalNovelReader）公式使い方ガイド</span>
-      <a href="../">サイト定義カタログ＆Webビルダーへ →</a>
+      <span><a href="/" style="color:inherit;text-decoration:none;">万能小説（UniversalNovelReader）</a> — アプリの使い方</span>
+      <a href="/adapters/">サイト定義の説明へ →</a>
     </div>
   </footer>
 

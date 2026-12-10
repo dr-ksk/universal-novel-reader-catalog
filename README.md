@@ -1,17 +1,22 @@
-# 万能小説 (UniversalNovelReader) サイト定義カタログ＆ビルダー
+# 万能小説 (UniversalNovelReader) 公式サイト ＆ サイト定義カタログ
 
-Android アプリ **「万能小説 (UniversalNovelReader)」** 向けのサイト定義（パーサー）を作成・テスト・匿名共有するための **Cloudflare Pages + Functions + D1** 完結型カタログリポジトリです。
+Android アプリ **「万能小説 (UniversalNovelReader)」** の公式サイト、操作説明書、サイト定義技術リファレンス、およびサイト定義（パーサー）を作成・テスト・匿名共有するための **Cloudflare Pages + Functions + D1** 完結型リポジトリです。
 
 ## 公開ページ（Cloudflare Pages）
 
-- **サイト定義カタログ＆Webビルダー**: https://universal-novel-reader-catalog.pages.dev/
-- **使い方ガイド（説明書）**: https://universal-novel-reader-catalog.pages.dev/manual/
-- **サイト定義ビルダー＆技術リファレンス**: https://universal-novel-reader-catalog.pages.dev/manual/builder
+- **トップページ（公式サイト）**: https://universal-novel-reader-catalog.pages.dev/
+- **アプリの使い方（操作説明書）**: https://universal-novel-reader-catalog.pages.dev/manual/
+- **サイト定義の説明 ＆ 技術リファレンス**: https://universal-novel-reader-catalog.pages.dev/adapters/
+- **サイト定義カタログ一覧（公式・野良）**: https://universal-novel-reader-catalog.pages.dev/catalog/
+- **サイト定義ビルダー（作成・テスト・投稿）**: https://universal-novel-reader-catalog.pages.dev/builder/
 
 ## 構成
 
-- `index.html`, `app.js`, `styles.css` — Web カタログ＆ブラウザ内テスト付きビルダー
-- `manual/` — アプリ使い方ガイド（`index.html`）およびサイト定義ビルダー＆技術リファレンス（`builder.html`）
+- `index.html`, `portal.css` — 万能小説 公式サイト トップページ
+- `manual/` — アプリの使い方ガイド（`index.html`, `manual.css`, `images/`）
+- `adapters/` — サイト定義の説明 ＆ 技術リファレンス（`index.html`）
+- `builder/`・`catalog/`・`app.js`・`styles.css` — サイト定義ビルダー ＆ 公式・野良カタログ一覧
+- `_redirects` — 旧 URL（`/manual/builder.html` → `/adapters/`）の 301 リダイレクト
 - `official/` — 管理者が検証した公式サイト定義（`.unr.json`）と `index.json`
 - `functions/` — Cloudflare Pages Functions（API サーバー）
   - `GET /official/index.json` — 公式カタログ配信（アクセス元ドメインで `download_url` を自動解決）

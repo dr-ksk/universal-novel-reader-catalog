@@ -23,16 +23,16 @@ const DEFAULT_JS_TEMPLATE = `const SiteAdapter = {
     version: "1.0.0",
     domain_pattern: "^https?://example\\\\.com/.*"
   },
+  // QuickJS + ネイティブ Jsoup（Html.parse）で高速動作します
   parseIndex: async function(html, currentUrl) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, "text/html");
-    const title = doc.querySelector("h1")?.textContent.trim() || doc.title || "無題";
+    const doc = Html.parse(html, currentUrl);
+    const title = doc.text("h1") || doc.title || "無題";
     const episodes = [];
-    doc.querySelectorAll(".episode-list a").forEach(function(a, i) {
+    doc.select(".episode-list a").forEach(function(a, i) {
       episodes.push({
         index: i + 1,
-        title: a.textContent.trim(),
-        url: new URL(a.getAttribute("href"), currentUrl).href
+        title: a.text().trim(),
+        url: a.href
       });
     });
     window.AppBridge.saveNovelIndex(JSON.stringify({
@@ -42,10 +42,10 @@ const DEFAULT_JS_TEMPLATE = `const SiteAdapter = {
     }));
   },
   parseEpisode: async function(html, currentUrl) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html, "text/html");
-    const title = doc.querySelector("h1")?.textContent.trim() || "";
-    const content = doc.querySelector("#novel-content")?.innerHTML || "";
+    const doc = Html.parse(html, currentUrl);
+    doc.remove("script, style, header, footer, nav");
+    const title = doc.text("h1") || doc.title || "";
+    const content = doc.html("#novel-content");
     window.AppBridge.saveEpisodeContent(JSON.stringify({
       episodeUrl: currentUrl,
       episodeTitle: title,
@@ -265,7 +265,7 @@ function refreshYamlPreview() {
 // ==================== Cloudflare API 設定・Turnstile 初期化 ====================
 async function loadServerConfig() {
   try {
-    const res = await fetch("./api/config");
+    const res = await fetch("/api/config");
     if (!res.ok) return;
     const cfg = await res.json();
     state.config = {
@@ -329,7 +329,7 @@ function resetTurnstile() {
 async function loadCatalogs() {
   for (const ch of ["official", "community"]) {
     try {
-      const res = await fetch(`./${ch}/index.json?t=${Date.now()}`);
+      const res = await fetch(`/${ch}/index.json?t=${Date.now()}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       state.catalogs[ch] = Array.isArray(data.adapters) ? data.adapters : [];
@@ -466,7 +466,7 @@ function renderCatalog() {
       btnLike.onclick = async () => {
         btnLike.disabled = true;
         try {
-          const res = await fetch("./api/community/vote", {
+          const res = await fetch("/api/community/vote", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -504,7 +504,7 @@ function renderCatalog() {
 }
 
 async function fetchPackageForItem(item) {
-  const relative = `./${state.channel}/${encodeURIComponent(item.adapter_id)}.unr.json?t=${Date.now()}`;
+  const relative = `/${state.channel}/${encodeURIComponent(item.adapter_id)}.unr.json?t=${Date.now()}`;
   const res = await fetch(relative);
   if (res.ok) return await res.json();
   const fallback = await fetch(item.download_url);
@@ -761,7 +761,7 @@ async function handleDirectSubmit() {
   btn.textContent = "送信中...";
 
   try {
-    const res = await fetch("./api/community/submit", {
+    const res = await fetch("/api/community/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -801,9 +801,12 @@ function setupEvents() {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  $("btn-header-new").addEventListener("click", () => {
-    switchTab("builder");
-  });
+  const headerNewBtn = $("btn-header-new");
+  if (headerNewBtn) {
+    headerNewBtn.addEventListener("click", () => {
+      switchTab("builder");
+    });
+  }
 
   document.querySelectorAll(".catalog-toolbar .channel-pills .pill").forEach((pill) => {
     pill.addEventListener("click", () => {
@@ -922,6 +925,20 @@ function setupEvents() {
 }
 
 setupEvents();
+(function initInitialTab() {
+  const params = new URLSearchParams(location.search);
+  const queryTab = params.get("tab");
+  const defaultTab = document.body?.dataset?.defaultTab || "catalog";
+  const initialTab = queryTab === "builder" || queryTab === "catalog" ? queryTab : defaultTab;
+  switchTab(initialTab);
+  const ch = params.get("channel");
+  if (ch === "official" || ch === "community") {
+    state.channel = ch;
+    document.querySelectorAll(".catalog-toolbar .channel-pills .pill").forEach((p) =>
+      p.classList.toggle("active", p.dataset.channel === ch)
+    );
+  }
+})();
 refreshYamlPreview();
 loadServerConfig();
 loadCatalogs();

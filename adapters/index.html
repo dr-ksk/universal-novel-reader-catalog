@@ -3,21 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>サイト定義ビルダー＆技術リファレンス - 万能小説リーダー</title>
-  <link rel="stylesheet" href="../styles.css?v=4">
-  <link rel="stylesheet" href="./manual.css?v=2">
+  <title>サイト定義の説明 ＆ 技術リファレンス — 万能小説</title>
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <link rel="stylesheet" href="/portal.css?v=1">
+  <link rel="stylesheet" href="/manual/manual.css?v=2">
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner" style="padding-bottom: 20px;">
+    <div class="container header-inner" style="padding-bottom: 18px;">
       <div class="header-brand">
-        <h1>サイト定義ビルダー＆技術リファレンス</h1>
-        <p class="subtitle">UniversalNovelReader 用サイト定義（YAML / JavaScript / AppBridge API）作成ガイド</p>
+        <h1><a href="/" class="brand-link">万能小説</a> — サイト定義の説明</h1>
+        <p class="subtitle">サイト定義の仕組み・YAML / QuickJS（<code>Html.parse</code>・<code>AppBridge</code>）技術リファレンス</p>
       </div>
-      <div class="header-links header-actions-group">
-        <a href="./" class="btn btn-outline">← 使い方ガイドへ戻る</a>
-        <a href="../" class="btn btn-outline">サイト定義ビルダーを開く</a>
-      </div>
+      <nav class="global-nav" aria-label="メインナビゲーション">
+        <a href="/">トップ</a>
+        <a href="/manual/">アプリの使い方</a>
+        <a href="/adapters/" class="active">サイト定義の説明</a>
+        <a href="/catalog/">カタログ一覧</a>
+        <a href="/builder/">サイト定義ビルダー</a>
+      </nav>
     </div>
   </header>
 
@@ -35,7 +39,8 @@
         <li><a href="#sec7">7. パッケージ仕様と投稿ルール</a></li>
       </ol>
       <div class="toc-divider"></div>
-      <a href="./" class="toc-sub-link">← 一般向け使い方ガイド</a>
+      <a href="/manual/" class="toc-sub-link">← アプリの使い方ガイド</a>
+      <a href="/builder/" class="toc-sub-link" style="margin-top:6px;">サイト定義ビルダーを開く →</a>
     </aside>
 
     <!-- 右メイン本文 -->
@@ -71,22 +76,22 @@
               <tr>
                 <td><strong>実行エンジン</strong></td>
                 <td>ネイティブ HTTP 通信（OkHttp）＋ Jsoup HTML パーサー</td>
-                <td>ヘッドレス Android WebView（画像ブロック有効）</td>
+                <td>既定で<strong>軽量 QuickJS ＋ ネイティブ Jsoup / OkHttp</strong>（WebView 不要）。SPA 等のみ <code>use_webview: true</code> で WebView フォールバック可</td>
               </tr>
               <tr>
                 <td><strong>速度・消費電力</strong></td>
                 <td>非常に高速・軽量（条件付きGET <code>304 Not Modified</code> にも対応）</td>
-                <td>WebView 起動を伴うためやや重いが、動的描画に対応可能</td>
+                <td>QuickJS 化によりネイティブ並みに高速・省メモリ。画面オフでもタイマーが止まりにくい</td>
               </tr>
               <tr>
                 <td><strong>向いているサイト</strong></td>
-                <td>サーバー側でHTMLが返ってくる一般的な小説サイト（なろう・カクヨム・ハーメルン・ノベルアップ+ 等）</td>
-                <td>ブラウザ上でJSが目次や本文を組み立てるSPA、複雑なJSON解析・URL変換・API連携が必要なサイト（pixiv小説 等）</td>
+                <td>サーバー側でHTMLが返ってくる一般的な小説サイト（なろう・カクヨム・ノベルアップ+ 等）</td>
+                <td>API 分岐・<code>checkBatch</code> 一括照会・複雑なJSON解析・独自ルビ記法変換・動的SPA（pixiv小説・アルファポリス・エブリスタ等）</td>
               </tr>
               <tr>
                 <td><strong>作成難易度</strong></td>
                 <td>CSSセレクタを書くだけで完成</td>
-                <td>JavaScript（DOMParser / fetch / AppBridge）の記述が必要</td>
+                <td>JavaScript（<code>Html.parse</code> / <code>DOMParser</code> / <code>AppBridge</code>）の記述が必要</td>
               </tr>
             </tbody>
           </table>
@@ -105,7 +110,7 @@
           <h2>Webビルダーの使い方（作成〜テスト〜公開）</h2>
         </div>
         <p>
-          <a href="../">サイト定義ハブ</a> の<strong>「サイト定義ビルダー」タブ</strong>を使うと、PCブラウザ上で入力・抽出テスト・共有コード生成・野良カタログ投稿まで一気通貫で行えます。
+          <a href="/builder/">サイト定義ビルダー</a> を使うと、PCブラウザ上で入力・抽出テスト・共有コード生成・野良カタログ投稿まで一気通貫で行えます。
         </p>
 
         <h3>手順① 基本情報とマッチ用正規表現を設定</h3>
@@ -612,7 +617,7 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
               <tr>
                 <td><code>AppBridge.log(message)</code></td>
                 <td><code>void</code></td>
-                <td>Android Logcat（タグ <code>AppBridgeScript</code>）へデバッグログを出力します。</td>
+                <td>アプリ内の<strong>「動作ログ」画面</strong>（最大200件）および Android Logcat（タグ <code>AppBridgeScript</code>）へメッセージを出力します。長時間処理の進捗表示にも使えます。</td>
               </tr>
             </tbody>
           </table>
@@ -948,8 +953,8 @@ next_page_url: "a[rel=next] @href, .pager-next a @href"</code></pre>
 
   <footer class="manual-footer">
     <div class="container manual-footer-inner">
-      <a href="./">← 使い方ガイド（一般向け説明書）へ</a>
-      <a href="../">サイト定義ビルダーを開く →</a>
+      <a href="/manual/">← アプリの使い方ガイドへ</a>
+      <a href="/builder/">サイト定義ビルダーを開く →</a>
     </div>
   </footer>
 

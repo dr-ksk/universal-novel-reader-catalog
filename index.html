@@ -3,264 +3,172 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>万能小説 サイト定義カタログ＆ビルダー</title>
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <title>万能小説（UniversalNovelReader）公式サイト</title>
+  <meta name="description" content="複数のWeb小説サイトを1つの本棚で快適に読めるAndroidアプリ『万能小説（UniversalNovelReader）』の公式サイト。使い方ガイド、サイト定義の説明・技術リファレンス、サイト定義カタログ＆ビルダーを提供しています。">
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <link rel="stylesheet" href="/portal.css?v=1">
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner">
+    <div class="container header-inner" style="padding-bottom: 18px;">
       <div class="header-brand">
-        <h1>万能小説 サイト定義ハブ</h1>
-        <p class="subtitle">UniversalNovelReader 向け サイト定義カタログ（公式・野良）＆ Webビルダー</p>
+        <h1><a href="/" class="brand-link">万能小説</a></h1>
+        <p class="subtitle">UniversalNovelReader — Android 向け Web 小説リーダー</p>
       </div>
-      <div class="header-links" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <a href="./manual/" class="btn btn-outline">使い方ガイド</a>
-        <button id="btn-header-new" class="btn btn-outline" type="button">＋ 野良定義を投稿する</button>
-      </div>
+      <nav class="global-nav" aria-label="メインナビゲーション">
+        <a href="/" class="active">トップ</a>
+        <a href="/manual/">アプリの使い方</a>
+        <a href="/adapters/">サイト定義の説明</a>
+        <a href="/catalog/">カタログ一覧</a>
+        <a href="/builder/">サイト定義ビルダー</a>
+      </nav>
     </div>
-    <nav class="container tabs" role="tablist">
-      <button class="tab-btn active" data-tab="catalog">カタログ一覧<span class="tab-sub">（公式・野良）</span></button>
-      <button class="tab-btn" data-tab="builder">サイト定義ビルダー<span class="tab-sub">（作成・テスト・投稿）</span></button>
-    </nav>
   </header>
 
-  <main class="container main-content">
-    <!-- ==================== タブ1: カタログ一覧 ==================== -->
-    <section id="tab-catalog" class="tab-panel active">
-      <div class="catalog-toolbar">
-        <div class="channel-pills">
-          <button class="pill active" data-channel="official">公式 (<span id="count-official">0</span>)</button>
-          <button class="pill" data-channel="community">野良・コミュニティ (<span id="count-community">0</span>)</button>
+  <section class="portal-hero">
+    <div class="container portal-hero-inner">
+      <div>
+        <span class="portal-kicker">Android 小説リーダーアプリ</span>
+        <h2>複数の Web 小説サイトを、<br>1 つの本棚で快適に。</h2>
+        <p class="lead">
+          <strong>万能小説（UniversalNovelReader）</strong>は、小説家になろう・カクヨムをはじめ、<strong>サイト定義</strong>を追加することでさまざまな Web 小説サイトの更新確認と閲覧を 1 つにまとめられる Android アプリです。
+        </p>
+        <div class="portal-cta-row">
+          <a href="/manual/" class="btn btn-hero-primary">アプリの使い方を見る</a>
+          <a href="/builder/" class="btn btn-hero-outline">サイト定義ビルダーを開く</a>
+          <a href="/catalog/" class="btn btn-hero-outline">公開中のサイト定義一覧</a>
         </div>
-        <input id="catalog-search" type="search" placeholder="サイト名・ドメイン・作成者で検索..." />
+      </div>
+      <div class="portal-hero-stats" aria-label="アプリ・カタログ概要">
+        <div class="portal-stat-item">
+          <span class="portal-stat-label">標準対応サイト（公式定義）</span>
+          <span class="portal-stat-value" id="stat-official">なろう・カクヨム</span>
+        </div>
+        <div class="portal-stat-item">
+          <span class="portal-stat-label">野良・コミュニティ公開定義</span>
+          <span class="portal-stat-value" id="stat-community">読み込み中...</span>
+        </div>
+        <div class="portal-stat-item">
+          <span class="portal-stat-label">サイト定義の実行方式</span>
+          <span class="portal-stat-value">YAML / QuickJS（ネイティブ高速）</span>
+        </div>
+        <div class="portal-stat-item">
+          <span class="portal-stat-label">カラーテーマ</span>
+          <span class="portal-stat-value">白・セピア・ダーク・漆黒（全画面統一可）</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <section class="portal-section">
+      <div class="portal-section-head">
+        <h2>コンテンツ一覧</h2>
+        <p>目的に合わせて、操作ガイド・サイト定義の仕組み・カタログ一覧・Webビルダーへアクセスできます。</p>
       </div>
 
-      <div id="catalog-notice" class="notice-banner" hidden></div>
-      <div id="catalog-grid" class="catalog-grid"></div>
+      <div class="portal-card-grid">
+        <a href="/manual/" class="portal-nav-card">
+          <span class="portal-card-tag">ユーザー向け</span>
+          <h3>アプリの使い方（操作ガイド）</h3>
+          <p>
+            小説の追加方法（URL入力・ブラウザ共有・URL一覧取込・バックアップ復元）、本棚・目次・読書画面・設定画面・動作ログまで、画面スクリーンショット付きで分かりやすく解説しています。
+          </p>
+          <span class="portal-card-link">使い方ガイドを読む →</span>
+        </a>
+
+        <a href="/adapters/" class="portal-nav-card">
+          <span class="portal-card-tag">仕組み・技術資料</span>
+          <h3>サイト定義の説明 ＆ 技術リファレンス</h3>
+          <p>
+            「サイト定義とは何か」という基本概念から、YAML の全設定キー、QuickJS ＋ ネイティブ Jsoup（<code>Html.parse</code>・<code>checkBatch</code>・<code>AppBridge</code>）API 仕様、カスタム CSS まで網羅したリファレンスです。
+          </p>
+          <span class="portal-card-link">サイト定義の説明を見る →</span>
+        </a>
+
+        <a href="/builder/" class="portal-nav-card">
+          <span class="portal-card-tag tag-js">作成・投稿ツール</span>
+          <h3>サイト定義ビルダー</h3>
+          <p>
+            ブラウザ上で YAML または JavaScript のサイト定義を作成し、実際の HTML を貼り付けて抽出テストができます。完成した定義は共有コード（<code>UNR1</code>）・JSON 出力や、アカウント不要で野良カタログへ直接投稿できます。
+          </p>
+          <span class="portal-card-link">ビルダーを開く →</span>
+        </a>
+
+        <a href="/catalog/" class="portal-nav-card">
+          <span class="portal-card-tag">定義マーケット</span>
+          <h3>サイト定義カタログ一覧（公式・野良）</h3>
+          <p>
+            アプリ内の「サイト定義マーケット」と連動している公式定義・野良コミュニティ定義をブラウザから検索・閲覧できます。JSON ダウンロード、いいね、既存定義を元にした複製編集にも対応しています。
+          </p>
+          <span class="portal-card-link">カタログ一覧を見る →</span>
+        </a>
+      </div>
     </section>
 
-    <!-- ==================== タブ2: サイト定義ビルダー ==================== -->
-    <section id="tab-builder" class="tab-panel">
-      <div class="builder-intro card">
-        <div class="builder-intro-text">
-          <h2>ブラウザでサイト定義を作成 → アカウント不要で野良カタログへ投稿</h2>
-          <p class="muted">
-            CSSセレクタまたは JavaScript を入力し、対象ページのHTMLソース（<code>Ctrl+U</code> でコピー）を貼るだけで抽出テストができます。完成したらアカウント不要・匿名でそのまま野良カタログへ公開できます。
-          </p>
+    <section class="portal-section">
+      <div class="portal-section-head">
+        <h2>万能小説の主な特徴</h2>
+        <p>毎日の連載追いかけから長編の一気読みまで、シンプルに使える設計を目指しています。</p>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3>本棚の整理と残り話数表示</h3>
+          <p>「すべて」「作者別」「サイト別」の3タブごとに並び順を記憶。途中から読んでいる作品も、既読位置より先の未読話数を「残り○話」として一覧表示します。</p>
         </div>
-        <div class="builder-intro-actions">
-          <a href="./manual/builder.html" class="btn btn-outline btn-sm">ビルダー技術ガイド</a>
-          <button id="btn-copy-ai-prompt" class="btn btn-outline btn-sm" type="button">AI解析用プロンプトをコピー</button>
-          <button id="btn-import-file" class="btn btn-outline btn-sm" type="button">.unr.json ファイル読込</button>
-          <input id="file-import-input" type="file" accept=".json,.txt,application/json" hidden />
-          <button id="btn-import-existing" class="btn btn-outline btn-sm" type="button">JSON / UNR1 貼付読込</button>
+        <div class="feature-card">
+          <h3>目次ジャンプ ＆ 快適な読書画面</h3>
+          <p>目次を開くと最後に読んだ話へ瞬時に位置合わせ。読書画面は白・セピア・ダーク・漆黒の4テーマ、明朝/ゴシック切替、上下バーの個別常時表示に対応しています。</p>
+        </div>
+        <div class="feature-card">
+          <h3>高速同期・動作ログ・フォアグラウンド保護</h3>
+          <p>画面を揺らさないコンパクトなスピナー表示と最大200件の動作ログ画面を搭載。長時間の更新やURL一括取込は画面を閉じても継続でき、通知やログ画面からいつでも中止できます。</p>
         </div>
       </div>
 
-      <div class="builder-layout">
-        <!-- 左カラム: 入力フォーム -->
-        <div class="builder-column">
-          <div class="card">
-            <div class="card-head-row">
-              <h3>1. 基本情報</h3>
-              <div class="channel-pills">
-                <button class="pill small-pill active" data-adapter-type="yaml" type="button">YAML 形式</button>
-                <button class="pill small-pill" data-adapter-type="javascript" type="button">JavaScript 形式</button>
-              </div>
-            </div>
-            <div class="form-grid">
-              <label>
-                <span>サイト名 *</span>
-                <input id="f-name" type="text" placeholder="例: ハーメルン" value="カスタム小説サイト">
-              </label>
-              <label>
-                <span>定義ID（半角英小文字・数字・_）*</span>
-                <input id="f-id" type="text" placeholder="例: hameln_standard" value="custom_site">
-              </label>
-              <label>
-                <span>バージョン *</span>
-                <input id="f-version" type="text" value="1.0.0">
-              </label>
-              <label>
-                <span>作成者名（任意・空欄で匿名）</span>
-                <input id="f-author" type="text" placeholder="空欄なら anonymous">
-              </label>
-            </div>
-            <label class="full-width">
-              <span>説明（カタログに表示）</span>
-              <input id="f-desc" type="text" placeholder="例: 目次・本文・ルビ対応（動作確認済み）">
-            </label>
-            <div class="url-helper">
-              <label class="flex-1">
-                <span>サンプル作品URL（正規表現の自動生成用）</span>
-                <input id="f-sample-url" type="url" placeholder="https://example.com/novel/12345/">
-              </label>
-              <button id="btn-gen-regex" class="btn btn-secondary" type="button">正規表現を生成</button>
-            </div>
-            <label class="full-width">
-              <span>マッチ用ドメイン正規表現 (domain_pattern) *</span>
-              <input id="f-domain" class="mono" type="text" value="^https?://example\.com/novel/\d+(/.*)?$">
-            </label>
-          </div>
-
-          <div id="yaml-builder-sections">
-          <div class="card">
-            <h3>2. 一覧（目次）取得の定義 (index)</h3>
-            <p class="muted small">属性を取る場合は <code>セレクタ @属性名</code>（例: <code>a @href</code>）のように書けます。カンマ区切りで複数候補を指定可能です。</p>
-            <div class="form-grid">
-              <label>
-                <span>作品タイトル (title)</span>
-                <input id="idx-title" class="mono" type="text" value="h1">
-              </label>
-              <label>
-                <span>作者名 (author.selector)</span>
-                <input id="idx-author" class="mono" type="text" value=".author">
-              </label>
-              <label>
-                <span>作者名の除去正規表現 (任意)</span>
-                <input id="idx-author-regex" class="mono" type="text" placeholder="^作者：\s*">
-              </label>
-              <label>
-                <span>あらすじ (synopsis)</span>
-                <input id="idx-synopsis" class="mono" type="text" value=".synopsis">
-              </label>
-              <label>
-                <span>各話の繰り返し要素 (episodes.container) *</span>
-                <input id="idx-ep-container" class="mono" type="text" value=".episode-list li">
-              </label>
-              <label>
-                <span>各話タイトル (episodes.title) *</span>
-                <input id="idx-ep-title" class="mono" type="text" value="a">
-              </label>
-              <label>
-                <span>各話URL (episodes.url) *</span>
-                <input id="idx-ep-url" class="mono" type="text" value="a @href">
-              </label>
-              <label>
-                <span>章タイトル (episodes.chapter / 任意)</span>
-                <input id="idx-ep-chapter" class="mono" type="text" placeholder=".chapter-title">
-              </label>
-              <label>
-                <span>更新日時 (episodes.updated_at / 任意)</span>
-                <input id="idx-ep-updated" class="mono" type="text" placeholder=".date">
-              </label>
-              <label>
-                <span>目次次ページ (next_page_url / 任意)</span>
-                <input id="idx-next-page" class="mono" type="text" placeholder=".pager-next a @href">
-              </label>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>3. 1話ごとの本文取得の定義 (episode)</h3>
-            <div class="form-grid">
-              <label>
-                <span>話タイトル (title)</span>
-                <input id="ep-title" class="mono" type="text" value="h1.episode-title">
-              </label>
-              <label>
-                <span>本文エリア (content) *</span>
-                <input id="ep-content" class="mono" type="text" value="#novel-content">
-              </label>
-              <label>
-                <span>除外する要素 (remove)</span>
-                <input id="ep-remove" class="mono" type="text" value="script, style, header, footer, nav">
-              </label>
-              <label>
-                <span>挿絵画像 (images)</span>
-                <input id="ep-images" class="mono" type="text" value="#novel-content img @src">
-              </label>
-            </div>
-          </div>
-          </div>
-
-          <div id="js-builder-section" class="card" hidden>
-            <h3>2. JavaScript パーサー定義 (SiteAdapter)</h3>
-            <p class="muted small">
-              <code>const SiteAdapter = { parseIndex: async (html, url) =&gt; ..., parseEpisode: async (html, url) =&gt; ... };</code> 形式で記述してください。
-            </p>
-            <textarea id="f-js-content" class="mono" rows="16" placeholder="const SiteAdapter = { ... };"></textarea>
-          </div>
-
-          <details class="card">
-            <summary><strong>4. 通信ヘッダー・サイト専用CSS（任意）</strong></summary>
-            <div class="details-body">
-              <label class="full-width">
-                <span>User-Agent</span>
-                <input id="h-ua" class="mono" type="text" value="Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36">
-              </label>
-              <label class="full-width">
-                <span>Cookie（年齢確認など公開用のみ。個人ログインCookieは絶対に入れないでください）</span>
-                <input id="h-cookie" class="mono" type="text" placeholder="例: over18=yes">
-              </label>
-              <label class="full-width">
-                <span>サイト専用カスタムCSS</span>
-                <textarea id="f-css" class="mono" rows="4" placeholder="ruby rt { font-size: 0.52em; }"></textarea>
-              </label>
-            </div>
-          </details>
-        </div>
-
-        <!-- 右カラム: テスト＆出力 -->
-        <div class="builder-column">
-          <div class="card">
-            <h3>ブラウザ内リアルタイム抽出テスト</h3>
-            <p class="muted small">
-              CORS制限を避けるため、対象ページで <code>Ctrl+U</code> → 全選択コピーした HTML を下に貼り付けてテストします。
-            </p>
-            <div class="test-tabs">
-              <button class="pill small-pill active" data-test-mode="index" type="button">① 一覧ページのHTMLテスト</button>
-              <button class="pill small-pill" data-test-mode="episode" type="button">② 本文ページのHTMLテスト</button>
-            </div>
-
-            <div id="test-panel-index" class="test-panel active">
-              <textarea id="test-index-html" class="mono" rows="7" placeholder="目次ページのHTMLソースをここに貼り付け..."></textarea>
-              <button id="btn-run-index-test" class="btn btn-primary full-btn" type="button">一覧を抽出テスト</button>
-              <div id="test-index-result" class="test-result" hidden></div>
-            </div>
-
-            <div id="test-panel-episode" class="test-panel">
-              <textarea id="test-episode-html" class="mono" rows="7" placeholder="1話分の本文ページのHTMLソースをここに貼り付け..."></textarea>
-              <button id="btn-run-episode-test" class="btn btn-primary full-btn" type="button">本文を抽出テスト</button>
-              <div id="test-episode-result" class="test-result" hidden></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3>出力・共有・野良カタログへ投稿</h3>
-            <div class="action-stack">
-              <label>
-                <span>更新用パスコード（任意）</span>
-                <input id="f-edit-passcode" type="password" autocomplete="off" placeholder="設定しておくと後から同じ定義IDを更新できます（空欄なら上書き不可）">
-              </label>
-              <div id="turnstile-box" class="turnstile-box" hidden></div>
-              <button id="btn-submit-direct" class="btn btn-accent full-btn" type="button">野良カタログへ直接投稿する（アカウント不要）</button>
-              <div id="submit-status" class="submit-status" hidden></div>
-              <div class="action-row">
-                <button id="btn-copy-unr1" class="btn btn-primary flex-1" type="button">共有コード (UNR1) をコピー</button>
-                <button id="btn-download-json" class="btn btn-secondary flex-1" type="button">.unr.json をダウンロード</button>
-              </div>
-              <button id="btn-copy-json" class="btn btn-outline full-btn" type="button">JSON 全文をコピー</button>
-            </div>
-
-            <details class="preview-box" open>
-              <summary id="preview-summary">生成される YAML プレビュー</summary>
-              <pre id="yaml-preview" class="code-preview"></pre>
-            </details>
-          </div>
+      <div class="sitemap-bar">
+        <span class="muted small">サイト内ショートカット</span>
+        <div class="sitemap-links">
+          <a href="/manual/">/manual/ アプリの使い方</a>
+          <a href="/adapters/">/adapters/ サイト定義の説明</a>
+          <a href="/catalog/">/catalog/ カタログ一覧</a>
+          <a href="/builder/">/builder/ サイト定義ビルダー</a>
+          <a href="https://github.com/dr-ksk/universal-novel-reader" target="_blank" rel="noopener">GitHub（アプリ本体）</a>
         </div>
       </div>
     </section>
   </main>
 
-  <div id="toast" class="toast" hidden></div>
-
   <footer class="site-footer">
     <div class="container">
-      万能小説 (UniversalNovelReader) — サイト定義カタログ＆ビルダー
+      万能小説（UniversalNovelReader）公式サイト
     </div>
   </footer>
 
-  <script src="./app.js?v=3"></script>
+  <script>
+    (async function () {
+      try {
+        const [offRes, comRes] = await Promise.all([
+          fetch('/official/index.json'),
+          fetch('/community/index.json')
+        ]);
+        if (offRes.ok) {
+          const off = await offRes.json();
+          const list = Array.isArray(off.adapters) ? off.adapters : [];
+          if (list.length > 0) {
+            document.getElementById('stat-official').textContent = list.length + ' サイト（なろう・カクヨム等）';
+          }
+        }
+        if (comRes.ok) {
+          const com = await comRes.json();
+          const list = Array.isArray(com.adapters) ? com.adapters : [];
+          document.getElementById('stat-community').textContent = list.length + ' 件公開中';
+        }
+      } catch (e) {
+        document.getElementById('stat-community').textContent = '野良カタログ公開中';
+      }
+    })();
+  </script>
 </body>
 </html>
